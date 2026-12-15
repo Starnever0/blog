@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEPA · 在抽象里预测世界 —— 从一条 X 帖子到 AGI 的路线图</title>
+<meta name="description" content="从 2022 年 LeCun 的立场论文到 2026 年 12 月的“彻底解决 JEPA”风波：背景、机制、四道坎、证据链与到 AGI 的路线图。">
+<style>
+  :root{
+    --bg:#f5f8fd;
+    --bg2:#edf2fb;
+    --panel:#ffffff;
+    --panel2:#f6f9fe;
+    --line:#e2e9f5;
+    --line2:#cbd7ec;
+    --ink:#0d1730;
+    --ink2:#22314f;
+    --sub:#47587c;
+    --faint:#6b7b99;
+    --cyan:#0a7cb0;
+    --cyan-d:#e0f0fa;
+    --violet:#6d4df5;
+    --violet-d:#ece8fe;
+    --magenta:#d9336f;
+    --magenta-d:#fce8f1;
+    --amber:#a86500;
+    --amber-d:#fbf0d9;
+    --green:#0a8055;
+    --green-d:#e0f4ec;
+    --red:#d43a3a;
+    --red-d:#fceaea;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --sh1:0 1px 2px rgba(13,23,48,.05),0 6px 16px -8px rgba(13,23,48,.10);
+    --sh2:0 2px 6px rgba(13,23,48,.05),0 24px 48px -24px rgba(13,23,48,.20);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.8 var(--sans);
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(900px 520px at 8% -6%, rgba(10,124,176,.14), transparent 62%),
+      radial-gradient(820px 520px at 96% 2%, rgba(109,77,245,.13), transparent 60%),
+      radial-gradient(760px 520px at 50% 34%, rgba(217,51,111,.05), transparent 66%),
+      linear-gradient(rgba(13,23,48,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(13,23,48,.035) 1px, transparent 1px);
+    background-size:auto,auto,auto,56px 56px,56px 56px;
+  }
+  a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(10,124,176,.3);}
+  a:hover{border-bottom-color:var(--cyan);}
+  code{font-family:var(--mono);font-size:.86em;color:var(--violet);background:var(--violet-d);border:1px solid rgba(109,77,245,.18);padding:1px 6px;border-radius:5px;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+  .prose{max-width:74ch;}
+
+  /* ---------- nav ---------- */
+  .nav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.84);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line);}
+  .nav-in{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;}
+  .nav-in::-webkit-scrollbar{display:none;}
+  .nav-tag{font:800 10.5px/1 var(--mono);letter-spacing:.18em;color:#fff;background:linear-gradient(92deg,var(--cyan),var(--violet));padding:7px 11px;border-radius:999px;white-space:nowrap;margin-right:8px;}
+  .nav a{font:600 12px/1 var(--mono);color:var(--sub);white-space:nowrap;padding:7px 10px;border-radius:999px;transition:.15s;border-bottom:none;}
+  .nav a:hover{color:var(--cyan);background:var(--cyan-d);text-decoration:none;}
+  .nav-quiz{margin-left:auto;font:700 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--sub);white-space:nowrap;background:#fff;border:1px solid var(--line2);padding:7px 12px;border-radius:999px;}
+  .nav-quiz b{color:var(--green);}
+  .prog{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));transition:width .12s linear;}
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 40px;position:relative;}
+  .kicker{display:inline-block;font:700 11px/1 var(--mono);letter-spacing:.22em;color:var(--violet);text-transform:uppercase;background:var(--violet-d);border:1px solid rgba(109,77,245,.25);padding:8px 14px;border-radius:999px;}
+  h1{font-size:54px;line-height:1.16;letter-spacing:-.025em;margin:20px 0 20px;font-weight:800;
+     background:linear-gradient(92deg,#0d1730 0%,#0b6fa8 46%,#6d4df5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  h1 small{display:block;font-size:19px;font-weight:500;letter-spacing:0;color:var(--sub);margin-top:16px;line-height:1.75;-webkit-text-fill-color:var(--sub);}
+  .lede{font-size:17px;line-height:1.95;color:#2c3d61;max-width:70ch;margin:0;}
+  .lede b{color:var(--ink);font-weight:700;}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0;}
+  .chip{font:600 11.5px/1 var(--mono);color:var(--sub);border:1px solid var(--line2);border-radius:999px;padding:8px 14px;background:#fff;box-shadow:var(--sh1);}
+  .chip b{color:var(--cyan);font-weight:700;}
+
+  /* ---------- signal ticker ---------- */
+  .ticker{margin:34px 0 0;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--sh2);padding:20px 22px;position:relative;overflow:hidden;}
+  .ticker::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--magenta),var(--violet));}
+  .ticker-h{font:800 10.5px/1 var(--mono);letter-spacing:.2em;color:var(--magenta);margin-bottom:14px;}
+  .tl{display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
+  .tl-i{padding:0 16px;border-left:1px solid var(--line);}
+  .tl-i:first-child{padding-left:0;border-left:none;}
+  .tl-t{display:inline-block;font:700 11px/1 var(--mono);color:var(--amber);letter-spacing:.04em;background:var(--amber-d);padding:5px 8px;border-radius:6px;}
+  .tl-b{font-size:13px;line-height:1.75;color:var(--sub);margin-top:9px;}
+  .tl-b b{color:var(--ink);font-weight:700;}
+  @media(max-width:860px){ .tl{grid-template-columns:1fr 1fr;gap:16px;} .tl-i{border-left:none;padding-left:0;} }
+
+  /* ---------- section ---------- */
+  section{padding:64px 0 0;}
+  .sec-h{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:10px;}
+  .sec-n{font:800 11px/1 var(--mono);letter-spacing:.2em;color:#fff;background:linear-gradient(92deg,var(--cyan),var(--violet));padding:7px 11px;border-radius:6px;white-space:nowrap;box-shadow:0 10px 20px -12px rgba(109,77,245,.75);}
+  h2{font-size:32px;line-height:1.3;margin:0;font-weight:800;letter-spacing:-.02em;color:var(--ink);}
+  .sec-sub{font-size:15.5px;line-height:1.9;color:var(--sub);max-width:74ch;margin:14px 0 26px;}
+  .sec-sub b{color:var(--ink);font-weight:700;}
+  h3{font-size:17px;font-weight:800;margin:34px 0 12px;color:var(--ink);display:flex;align-items:center;gap:10px;}
+  h3::before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(180deg,var(--cyan),var(--violet));}
+  p{margin:0 0 14px;}
+  .prose p{color:#2c3d61;}
+
+  /* ---------- panel / card ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--sh1);}
+  .panel.glow{box-shadow:var(--sh2);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:820px){ .grid2,.grid3{grid-template-columns:1fr;} }
+  .card{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 20px 18px;box-shadow:var(--sh1);overflow:hidden;transition:transform .18s, box-shadow .18s;}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--sh2);}
+  .card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--line2);}
+  .card.c::before{background:linear-gradient(90deg,var(--cyan),#5ec8f0);}
+  .card.v::before{background:linear-gradient(90deg,var(--violet),#a48bff);}
+  .card.a::before{background:linear-gradient(90deg,var(--amber),#f3c15a);}
+  .card.r::before{background:linear-gradient(90deg,var(--red),#ff8f8f);}
+  .card.g::before{background:linear-gradient(90deg,var(--green),#4fd3a2);}
+  .card .lab{font:800 10px/1 var(--mono);letter-spacing:.18em;color:var(--faint);margin-bottom:10px;}
+  .card h4{margin:0 0 8px;font-size:16px;font-weight:800;color:var(--ink);}
+  .card p{margin:0;font-size:13.8px;line-height:1.85;color:var(--sub);}
+  .card p b{color:var(--ink);font-weight:700;}
+  .card .big{font:800 27px/1.1 var(--mono);color:var(--cyan);margin:4px 0 8px;letter-spacing:-.02em;}
+  .card .big.v{color:var(--violet);} .card .big.a{color:var(--amber);} .card .big.r{color:var(--red);} .card .big.g{color:var(--green);}
+
+  /* ---------- figure ---------- */
+  figure{margin:0 0 24px;}
+  .fig{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;overflow:hidden;box-shadow:var(--sh2);}
+  .fig.glow{border-color:var(--line2);}
+  .fig svg{display:block;width:100%;height:auto;}
+  .fig-h{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line);}
+  .fig-h .t{font:800 10.5px/1 var(--mono);letter-spacing:.14em;color:var(--cyan);}
+  .fig-h .n{font:600 10.5px/1 var(--mono);color:var(--faint);margin-left:auto;background:var(--bg2);padding:5px 9px;border-radius:999px;}
+  figcaption{font-size:12.8px;line-height:1.8;color:var(--faint);margin-top:14px;padding-left:13px;border-left:3px solid var(--line2);}
+  figcaption b{color:var(--sub);font-weight:700;}
+
+  /* ---------- controls ---------- */
+  .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;}
+  .btn{font:700 11.5px/1 var(--mono);letter-spacing:.03em;color:var(--sub);background:#fff;border:1px solid var(--line2);padding:9px 14px;border-radius:999px;cursor:pointer;transition:.15s;box-shadow:var(--sh1);}
+  .btn:hover{color:var(--cyan);border-color:var(--cyan);}
+  .btn[aria-pressed="true"]{color:#fff;background:linear-gradient(92deg,var(--cyan),var(--violet));border-color:transparent;box-shadow:0 12px 22px -14px rgba(109,77,245,.85);}
+  .btn.sm{padding:7px 11px;font-size:10.5px;}
+  .rng{display:flex;align-items:center;gap:10px;font:600 11.5px/1 var(--mono);color:var(--sub);}
+  .rng input[type=range]{accent-color:var(--cyan);width:180px;}
+  .readout{font:700 11.5px/1 var(--mono);color:var(--amber);}
+
+  /* ---------- canvas ---------- */
+  .cv-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:760px){ .cv-wrap{grid-template-columns:1fr;} }
+  .cv-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;}
+  .cv-box .cap{font:800 10.5px/1.3 var(--mono);letter-spacing:.1em;margin-bottom:10px;}
+  .cv-box canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;}
+  .cv-box .say{font-size:12.8px;line-height:1.8;color:var(--sub);margin-top:10px;min-height:3.4em;}
+  .cv-box .say b{color:var(--ink);font-weight:700;}
+  .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;}
+  @media(max-width:760px){ .gauges{grid-template-columns:1fr;} }
+  .gauge{background:var(--panel2);border:1px solid var(--line);padding:13px 15px;border-radius:12px;}
+  .gauge .gl{font:700 10px/1 var(--mono);letter-spacing:.12em;color:var(--faint);}
+  .gauge .gv{font:800 21px/1 var(--mono);color:var(--cyan);margin:9px 0 8px;}
+  .gauge .gv.bad{color:var(--red);} .gauge .gv.good{color:var(--green);} .gauge .gv.warn{color:var(--amber);}
+  .bar{height:6px;background:#e3eaf6;border-radius:3px;overflow:hidden;}
+  .bar i{display:block;height:100%;background:var(--cyan);width:0;transition:width .2s;border-radius:3px;}
+  .gauge .gn{font-size:11.8px;color:var(--faint);margin-top:8px;line-height:1.65;}
+
+  /* ---------- timeline ---------- */
+  .tl2{position:relative;padding:6px 0 0;}
+  .tl2-axis{display:flex;justify-content:space-between;position:relative;margin:0;padding:0 2px;}
+  .tl2-axis::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:linear-gradient(90deg,var(--line2),rgba(10,124,176,.45),var(--line2));}
+  .node{position:relative;background:none;border:none;cursor:pointer;padding:0;flex:1;text-align:center;color:var(--faint);font-family:inherit;}
+  .node .dot{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--line2);margin:8px auto 10px;transition:.15s;position:relative;z-index:2;}
+  .node .yr{font:700 10.5px/1 var(--mono);letter-spacing:.04em;}
+  .node .nm{font:600 11px/1.3 var(--mono);margin-top:5px;color:var(--faint);}
+  .node:hover .dot{border-color:var(--cyan);}
+  .node[aria-selected="true"] .dot{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 0 5px rgba(10,124,176,.18);}
+  .node[aria-selected="true"] .yr,.node[aria-selected="true"] .nm{color:var(--cyan);}
+  @media(max-width:820px){
+    .tl2-axis{flex-wrap:wrap;gap:12px 0;}
+    .tl2-axis::before{display:none;}
+    .node{flex:0 0 25%;}
+  }
+  .detail{margin-top:18px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:12px;padding:18px 20px;}
+  .detail .dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;}
+  .detail .dt{font-size:17px;font-weight:800;color:var(--ink);}
+  .detail .did{font:600 11.5px/1 var(--mono);color:var(--cyan);background:var(--cyan-d);padding:5px 8px;border-radius:6px;}
+  .detail .dy{font:700 11px/1 var(--mono);color:var(--amber);margin-left:auto;}
+  .detail p{margin:11px 0 0;font-size:13.8px;line-height:1.9;color:var(--sub);}
+  .detail p b{color:var(--ink);font-weight:700;}
+  .detail .kv{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;}
+  .kv span{font:600 11px/1 var(--mono);color:var(--sub);border:1px solid var(--line2);background:#fff;padding:6px 10px;border-radius:999px;}
+  .kv span b{color:var(--cyan);font-weight:700;}
+
+  /* ---------- table ---------- */
+  .tbl-scroll{overflow-x:auto;margin:0 0 22px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--sh1);}
+  table{border-collapse:collapse;width:100%;font-size:13.6px;min-width:640px;}
+  th,td{text-align:left;padding:13px 15px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{font:800 11px/1.4 var(--mono);letter-spacing:.1em;color:var(--sub);background:linear-gradient(180deg,#f7f9fe,#eef3fb);white-space:nowrap;text-transform:uppercase;}
+  td{color:var(--sub);line-height:1.8;}
+  td b{color:var(--ink);font-weight:700;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#f8fbff;}
+  .yes{color:var(--green);font-weight:800;}
+  .no{color:var(--faint);}
+  .half{color:var(--amber);font-weight:800;}
+  td.ctr,th.ctr{text-align:center;}
+  .mx td.ctr{font-family:var(--mono);font-size:12.5px;}
+
+  /* ---------- note ---------- */
+  .note{border:1px solid rgba(168,101,0,.25);border-left:4px solid var(--amber);background:var(--amber-d);padding:15px 18px;font-size:13.8px;line-height:1.9;color:var(--sub);margin:0 0 22px;border-radius:12px;}
+  .note b{color:var(--amber);font-weight:800;}
+  .note.c{border-color:rgba(10,124,176,.22);border-left-color:var(--cyan);background:var(--cyan-d);} .note.c b{color:var(--cyan);}
+  .note.r{border-color:rgba(212,58,58,.22);border-left-color:var(--red);background:var(--red-d);} .note.r b{color:var(--red);}
+  .note.g{border-color:rgba(10,128,85,.22);border-left-color:var(--green);background:var(--green-d);} .note.g b{color:var(--green);}
+
+  /* ---------- arch ---------- */
+  .arch{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media(max-width:820px){ .arch{grid-template-columns:1fr 1fr;} }
+  .blk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 15px;cursor:pointer;text-align:left;transition:.15s;font-family:inherit;color:inherit;box-shadow:var(--sh1);}
+  .blk:hover{border-color:var(--cyan);transform:translateY(-1px);}
+  .blk[aria-selected="true"]{border-color:var(--cyan);background:linear-gradient(180deg,var(--cyan-d),#fff);box-shadow:0 0 0 3px rgba(10,124,176,.12);}
+  .blk .bn{font:800 10px/1 var(--mono);letter-spacing:.14em;color:var(--faint);}
+  .blk .bt{font-size:14.5px;font-weight:800;color:var(--ink);margin:8px 0 4px;}
+  .blk .bs{font-size:12px;color:var(--faint);line-height:1.6;}
+
+  /* ---------- refs ---------- */
+  .refs{columns:2;column-gap:36px;font-size:12.8px;line-height:1.8;color:var(--sub);padding-left:18px;margin:0;}
+  .refs li{margin-bottom:11px;break-inside:avoid;}
+  .refs li b{color:var(--ink);font-weight:700;}
+  .refs .id{font-family:var(--mono);font-size:11.5px;color:var(--violet);}
+  .refs a{border-bottom:none;}
+
+  /* ---------- quiz ---------- */
+  .quiz{margin-top:28px;background:#fff;border:1px solid rgba(109,77,245,.22);border-radius:16px;padding:22px 24px 18px;box-shadow:var(--sh1);position:relative;overflow:hidden;}
+  .quiz::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--violet),var(--cyan));}
+  .quiz-head{display:flex;align-items:center;gap:10px;}
+  .quiz-tag{font:800 10px/1 var(--mono);letter-spacing:.18em;color:#fff;background:var(--violet);padding:6px 9px;border-radius:6px;}
+  .quiz-n{font:600 10px/1 var(--mono);color:var(--faint);margin-left:auto;letter-spacing:.06em;}
+  .quiz-q{font-size:15px;line-height:1.8;margin:13px 0 15px;font-weight:700;color:var(--ink);}
+  .opts{list-style:none;margin:0;padding:0;display:grid;gap:8px;}
+  .opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--panel2);padding:11px 14px;border-radius:10px;cursor:pointer;font-size:13.6px;line-height:1.8;color:#2c3d61;transition:background .14s,border-color .14s,transform .14s;}
+  .opt:hover{border-color:var(--cyan);background:var(--cyan-d);transform:translateX(2px);}
+  .opt .k{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:#fff;font:700 10.5px/21px var(--mono);text-align:center;color:var(--sub);}
+  .opt .t{flex:1;}
+  .opt .mk{flex:none;font:700 10.5px/22px var(--mono);letter-spacing:.04em;opacity:0;}
+  .opt.ok{border-color:var(--green);background:var(--green-d);}
+  .opt.ok .k{background:var(--green);border-color:var(--green);color:#fff;}
+  .opt.ok .mk{opacity:1;color:var(--green);}
+  .opt.no{border-color:var(--red);background:var(--red-d);}
+  .opt.no .k{background:var(--red);border-color:var(--red);color:#fff;}
+  .opt.no .mk{opacity:1;color:var(--red);}
+  .quiz[data-done] .opt{cursor:default;}
+  .quiz[data-done] .opt:hover{transform:none;}
+  .quiz-key{margin-top:14px;border-top:1px dashed var(--line2);padding-top:11px;}
+  .quiz-key summary{font:700 11.5px/1.7 var(--mono);color:var(--violet);cursor:pointer;letter-spacing:.05em;list-style:none;display:inline-block;}
+  .quiz-key summary::-webkit-details-marker{display:none;}
+  .quiz-key summary::before{content:"+ ";}
+  .quiz-key[open] summary::before{content:"\2212  ";}
+  .quiz-key p{margin:10px 0 0;font-size:13.2px;line-height:1.9;color:var(--sub);}
+  .quiz-key p b{color:var(--ink);font-weight:700;}
+
+  /* ---------- closing ---------- */
+  .closing{border:1px solid rgba(109,77,245,.25);background:linear-gradient(120deg,#f1edff,#e6f5fc);padding:30px 32px;margin:28px 0 0;border-radius:16px;box-shadow:var(--sh2);}
+  .closing .big{display:block;font-size:22px;font-weight:800;color:var(--ink);line-height:1.6;margin-bottom:12px;}
+  .closing p{margin:0;font-size:14.8px;line-height:1.95;color:#2c3d61;}
+  footer{border-top:1px solid var(--line);margin-top:64px;padding:32px 0 72px;font-size:12px;color:var(--faint);line-height:2;}
+  footer b{color:var(--sub);font-weight:700;}
+  .hr{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);margin:48px 0 0;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <span class="nav-tag">JEPA // WORLD MODEL</span>
+    <a href="#s1">背景</a>
+    <a href="#s2">机制</a>
+    <a href="#s3">谱系</a>
+    <a href="#s4">坍缩</a>
+    <a href="#s5">规划</a>
+    <a href="#s6">分层</a>
+    <a href="#s7">多模态</a>
+    <a href="#s8">Scaling</a>
+    <a href="#s9">解决了吗</a>
+    <a href="#s10">AGI</a>
+    <span class="nav-quiz" title="每节末尾一道自测题，答完自动计数">CHECK <b id="qs">0</b>/10</span>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="kicker">Joint-Embedding Predictive Architecture · 2022 → 2026</div>
+  <h1>在抽象里预测世界
+    <small>JEPA：从“猜下一个词 / 画下一个像素”，换成“预测下一刻的抽象理解”。</small>
+  </h1>
+  <p class="lede">
+    2026 年 12 月 13 日晚，一位浙大博一学生在 X 上发了三句话：<b>“我已经彻底解决了 JEPA。多模态时代要来了，我会开源。”</b>
+    帖子冲上百万级浏览，LeCun 亲自回了一个 👀。但论文、代码、权重——<b>截至 12 月 14 日，一样都没有</b>。
+    这篇页面把 JEPA 从背景讲到难点，再讲到它离 AGI 还差什么；能画图的地方不写段落。
+  </p>
+  <div class="meta">
+    <span class="chip">阅读约 <b>12</b> 分钟</span>
+    <span class="chip">交互组件 <b>4</b> 组</span>
+    <span class="chip">引用论文 <b>13</b> 篇</span>
+    <span class="chip">自测题 <b>10</b> 道</span>
+    <span class="chip">2026-12-14</span>
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-h">EVENT LOG // 这件事的时间线</div>
+    <div class="tl">
+      <div class="tl-i">
+        <div class="tl-t">12-13 22:39</div>
+        <div class="tl-b"><b>孙俊涵</b>（浙大计算机博一，zju3dv / RoboParty Lab）在 X 发帖：“I've completely solved JEPA… I will open-source it.” 约 40 分钟后补一句：<b>“LLM 确实走错了路。”</b></div>
+      </div>
+      <div class="tl-i">
+        <div class="tl-t">12-14 04:36</div>
+        <div class="tl-b"><b>Yann LeCun</b> 在帖下回复 👀。这是他第三次关注这位学生：7 月给 INTACT 点过赞，11 月转发 SADL 时回过 “Nice”。</div>
+      </div>
+      <div class="tl-i">
+        <div class="tl-t">12-14 19:00</div>
+        <div class="tl-b">LeCun 补发一条：<b>“4 years. There have been 4400 papers on JEPA since then.”</b>——他在数文献，不是在背书。</div>
+      </div>
+      <div class="tl-i">
+        <div class="tl-t">截至发稿</div>
+        <div class="tl-b">名为 <b>《Real Intelligence》</b> 的新工作<b>没有方法名、没有论文、没有仓库、没有权重</b>。GitHub 最近一次更新是 12-04 的 CLEAR-LeWM 评测套件；Hugging Face 上只有 SADL。</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= §1 ================= -->
+<section id="s1">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">01 / BACKGROUND</span><h2>背景：为什么“生成”不是答案</h2></div>
+    <p class="sec-sub">
+      现在主流模型干的事，本质是<b>接龙</b>：给“床前明月”，猜下一个字是“光”；给一段视频，猜下一帧每个像素是什么颜色。
+      这在文字和代码上威力惊人，可一旦放进<b>连续的物理世界</b>，它会把算力花在大量根本预测不了、也没必要预测的细节上。
+    </p>
+
+    <figure>
+      <div class="fig glow">
+        <div class="fig-h"><span class="t">FIG 1.1 // 同一段视频，两种“预测下一帧”</span><span class="n">拖动滑块看预测步数 ↑</span></div>
+        <div class="ctl">
+          <div class="rng"><span>预测步数 k</span><input id="k" type="range" min="1" max="10" value="4"><span class="readout" id="kv">k = 4</span></div>
+          <button class="btn sm" id="play1" aria-pressed="false">▶ 自动播放</button>
+        </div>
+        <div class="cv-wrap">
+          <div class="cv-box">
+            <div class="cap" style="color:var(--magenta)">生成式 · 在像素空间预测</div>
+            <canvas id="cvA" width="520" height="300"></canvas>
+            <div class="say" id="sayA"></div>
+          </div>
+          <div class="cv-box">
+            <div class="cap" style="color:var(--cyan)">JEPA · 在表征空间预测</div>
+            <canvas id="cvB" width="520" height="300"></canvas>
+            <div class="say" id="sayB"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        左：模型被迫把<b>每一片树叶、每一粒草</b>都画出来——而树叶怎么抖是随机的，于是预算全烧在噪声上，越往后画面越糊。
+        右：先把画面压成<b>一小组抽象向量</b>，只在向量空间里预测。树叶被主动丢弃，球的轨迹、它会不会落地、被谁挡住——这些<b>可预测的部分</b>被留下。
+        LeCun 的原话是：驾驶员要预判周围车辆接下来的轨迹，<b>不需要知道路边树上每一片叶子的位置</b>。
+      </figcaption>
+    </figure>
+
+    <div class="grid3">
+      <div class="card r">
+        <div class="lab">PROBLEM 01</div>
+        <h4>细节不可预测</h4>
+        <p>世界上的大部分细节<b>本质上是随机的</b>：玻璃碎成几片、叶子往哪飘。把它们一个个画出来，是纯浪费。</p>
+      </div>
+      <div class="card a">
+        <div class="lab">PROBLEM 02</div>
+        <h4>文本不是世界</h4>
+        <p>物理常识大多是<b>看出来的、摸出来的</b>，不是读出来的。LeCun 常举的例子：一个 4 岁孩子光靠眼睛接收的信息量，就超过最大的 LLM 读过的全部文字。</p>
+      </div>
+      <div class="card c">
+        <div class="lab">PROBLEM 03</div>
+        <h4>所以预测要换空间</h4>
+        <p>不去猜下一个像素，而是先得到<b>“理解”</b>，再预测下一刻的理解。丢掉什么、留下什么，由模型自己学。</p>
+      </div>
+    </div>
+
+    <div class="quiz" data-answer="C">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 01</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">JEPA 反对“在像素空间预测下一帧”，最核心的理由是什么？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">像素级重建的损失函数无法求梯度</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">视频分辨率太高，Transformer 一次处理不了一帧</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">大量细节本身不可预测也没必要预测，逼模型去画它们是把算力浪费在噪声上</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">生成出来的画面人眼看不懂，无法评估好坏</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>不是不能算，是<b>不值得算</b>。D 错在 JEPA 根本不产出画面；A、B 都是技术细节而非路线分歧。真正的分歧是：预测应该在<b>可预测性存在的那个空间</b>里做——像素空间里充满随机性，表征空间里才有稳定规律。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= §2 ================= -->
+<section id="s2">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">02 / MECHANISM</span><h2>机制：三个部件，一张图</h2></div>
+    <p class="sec-sub">
+      JEPA 的全称是 <b>Joint-Embedding Predictive Architecture</b>（联合嵌入预测架构），LeCun 在 2022 年 6 月的立场论文
+      <a href="https://openreview.net/forum?id=BZ5a1r-kVsf" target="_blank" rel="noopener">《A Path Towards Autonomous Machine Intelligence》</a> 里提出（OpenReview <code>BZ5a1r-kVsf</code>，无 arXiv 编号）。三个部件、两个编码器、一个预测器，训练目标写在<b>嵌入空间</b>而不是数据空间。
+    </p>
+
+    <figure>
+      <div class="fig glow">
+        <div class="fig-h"><span class="t">FIG 2.1 // 点击任一方块看它干什么</span><span class="n">交互 · 4 个部件</span></div>
+        <svg viewBox="0 0 980 300" role="img" xmlns="http://www.w3.org/2000/svg">
+          <title>JEPA 架构示意</title>
+          <desc>输入 x 经 x-encoder 得到 s_x，预测器结合条件 z 输出预测的 s_y；目标 y 经 y-encoder 得到真实 s_y；两者在嵌入空间计算距离作为损失。</desc>
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#0a7cb0"/>
+            </marker>
+            <marker id="arv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#6d4df5"/>
+            </marker>
+          </defs>
+          <!-- 输入 -->
+          <rect x="16" y="42" width="118" height="62" rx="4" fill="#f6f9fe" stroke="#cbd7ec"/>
+          <text x="75" y="68" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#0d1730" font-weight="600">输入 x</text>
+          <text x="75" y="88" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#6b7b99" font-family="monospace">图像 / 视频 / 文本</text>
+          <rect x="16" y="196" width="118" height="62" rx="4" fill="#f6f9fe" stroke="#cbd7ec"/>
+          <text x="75" y="222" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#0d1730" font-weight="600">目标 y</text>
+          <text x="75" y="242" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#6b7b99" font-family="monospace">被遮住的 / 下一时刻</text>
+          <!-- 编码器 -->
+          <rect x="176" y="42" width="140" height="62" rx="4" fill="rgba(10,124,176,.09)" stroke="#0a7cb0"/>
+          <text x="246" y="68" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#0a7cb0" font-weight="700">x-encoder</text>
+          <text x="246" y="88" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#47587c" font-family="monospace">上下文编码器</text>
+          <rect x="176" y="196" width="140" height="62" rx="4" fill="rgba(109,77,245,.10)" stroke="#6d4df5"/>
+          <text x="246" y="222" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#6d4df5" font-weight="700">y-encoder</text>
+          <text x="246" y="242" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#47587c" font-family="monospace">目标编码器</text>
+          <!-- 预测器 -->
+          <rect x="392" y="42" width="166" height="62" rx="4" fill="rgba(168,101,0,.09)" stroke="#a86500"/>
+          <text x="475" y="68" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#a86500" font-weight="700">predictor</text>
+          <text x="475" y="88" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#47587c" font-family="monospace">预测器 · 吃条件 z</text>
+          <rect x="392" y="150" width="166" height="44" rx="4" fill="#f6f9fe" stroke="#cbd7ec" stroke-dasharray="4 3"/>
+          <text x="475" y="172" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="#47587c" font-family="monospace">条件 z：动作 / 位置 / query</text>
+          <!-- 表征 -->
+          <rect x="634" y="42" width="130" height="62" rx="4" fill="#f6f9fe" stroke="#cbd7ec"/>
+          <text x="699" y="68" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#0d1730" font-weight="600">预测表征 ŝ_y</text>
+          <text x="699" y="88" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#6b7b99" font-family="monospace">一串向量</text>
+          <rect x="634" y="196" width="130" height="62" rx="4" fill="#f6f9fe" stroke="#cbd7ec"/>
+          <text x="699" y="222" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#0d1730" font-weight="600">真实表征 s_y</text>
+          <text x="699" y="242" text-anchor="middle" dominant-baseline="central" font-size="11.5" fill="#6b7b99" font-family="monospace">一串向量</text>
+          <!-- 损失 -->
+          <rect x="826" y="118" width="138" height="64" rx="4" fill="rgba(10,128,85,.09)" stroke="#0a8055"/>
+          <text x="895" y="142" text-anchor="middle" dominant-baseline="central" font-size="13.5" fill="#0a8055" font-weight="700">损失 D(ŝ_y, s_y)</text>
+          <text x="895" y="162" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#47587c" font-family="monospace">在嵌入空间里算</text>
+          <!-- 连线 -->
+          <path d="M134 73 L172 73" fill="none" stroke="#0a7cb0" stroke-width="1.4" marker-end="url(#ar)"/>
+          <path d="M134 227 L172 227" fill="none" stroke="#6d4df5" stroke-width="1.4" marker-end="url(#arv)"/>
+          <path d="M316 73 L388 73" fill="none" stroke="#0a7cb0" stroke-width="1.4" marker-end="url(#ar)"/>
+          <path d="M316 227 L560 227 L560 150" fill="none" stroke="#6d4df5" stroke-width="1.4" marker-end="url(#arv)"/>
+          <path d="M558 73 L630 73" fill="none" stroke="#0a7cb0" stroke-width="1.4" marker-end="url(#ar)"/>
+          <path d="M475 150 L475 108" fill="none" stroke="#a86500" stroke-width="1.2" marker-end="url(#ar)"/>
+          <path d="M764 73 L800 73 L800 130" fill="none" stroke="#0a7cb0" stroke-width="1.4" marker-end="url(#ar)"/>
+          <path d="M764 227 L800 227 L800 172" fill="none" stroke="#6d4df5" stroke-width="1.4" marker-end="url(#arv)"/>
+          <text x="475" y="282" text-anchor="middle" font-size="12" fill="#6b7b99">关键：两个“理解”都由模型自己产出 → 损失永远可以降到 0（见 §4 表征坍缩）</text>
+        </svg>
+      </div>
+      <figcaption>
+        <b>一句话读懂：</b>把看到的和要预测的都先压成向量，让预测器在<b>向量空间</b>里把“下一个理解”猜出来，再和真实的“下一个理解”比对。
+        注意最后一行的隐患——比对的两边<b>都是模型自己算的</b>，这是后面所有麻烦的源头。
+      </figcaption>
+    </figure>
+
+    <div class="arch" id="arch">
+      <button class="blk" aria-selected="true" data-i="0"><div class="bn">PART A</div><div class="bt">x-encoder</div><div class="bs">把看得见的压成向量</div></button>
+      <button class="blk" aria-selected="false" data-i="1"><div class="bn">PART B</div><div class="bt">y-encoder</div><div class="bs">给出“标准答案”的向量</div></button>
+      <button class="blk" aria-selected="false" data-i="2"><div class="bn">PART C</div><div class="bt">predictor</div><div class="bs">在向量空间里做预测</div></button>
+      <button class="blk" aria-selected="false" data-i="3"><div class="bn">PART D</div><div class="bt">条件 z</div><div class="bs">动作、遮罩位置、文本 query</div></button>
+    </div>
+    <div class="detail" id="archD">
+      <div class="dh"><span class="dt">x-encoder · 上下文编码器</span><span class="did">f_θ(x) → s_x</span></div>
+      <p>只读<b>看得见的部分</b>。I-JEPA 里是“整张图去掉几块”，V-JEPA 里是“整段视频去掉若干时空块”。它决定<b>什么被留下来</b>——这是 JEPA 唯一的“取舍开关”。</p>
+    </div>
+
+    <h3>和生成式并排看</h3>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>维度</th><th>生成式 / 自回归</th><th>JEPA</th></tr></thead>
+        <tbody>
+          <tr><td><b>预测发生在</b></td><td>数据空间：像素、词元</td><td>表征空间：嵌入向量</td></tr>
+          <tr><td><b>目标是什么</b></td><td>把下一个 token / 像素<b>逐个重建</b>出来</td><td>让预测的向量<b>靠近</b>目标向量</td></tr>
+          <tr><td><b>不可预测的细节</b></td><td>必须硬画出来，损失里全是噪声</td><td>被表征<b>主动丢掉</b>，不参与损失</td></tr>
+          <tr><td><b>不确定性</b></td><td>靠采样多个输出绕开</td><td>预测目标本身就是抽象的，多种未来可以落在同一向量上</td></tr>
+          <tr><td><b>典型代表</b></td><td>GPT 类 LLM、Sora 类视频生成</td><td>I-JEPA、V-JEPA 2、VL-JEPA</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note c"><b>别搞混：</b>JEPA 不产出画面、不产出文字（VL-JEPA 另配了一个小解码器按需把向量翻译成文字）。它产出的是<b>向量</b>。所以你没法直接“看”它在想象什么——这既是它省算力的原因，也是它最被诟病的地方：<b>看不见的想象，无法在机器人动手前检查</b>。</div>
+
+    <div class="quiz" data-answer="A">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 02</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">JEPA 的训练损失 D(ŝ_y, s_y) 里，ŝ_y 和 s_y 分别来自哪里？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">都来自模型自己：预测器输出一个，目标编码器输出一个</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">ŝ_y 来自模型，s_y 来自人工标注的真实标签</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">ŝ_y 来自像素重建结果，s_y 来自 CLIP 图像编码器</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">两个都来自冻结的预训练视觉基础模型</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>两个都是模型自己算的，<b>没有任何外部标准答案</b>。这正是自监督的来源，也是坍缩的来源：模型只要把所有输入都压成同一个向量，损失就恒等于 0。C、D 描述的是某些具体系统的组件（V-JEPA 2 确实用 EMA 目标编码器，早期 I-JEPA 也依赖它），但不是 JEPA 的一般定义。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= §3 ================= -->
+<section id="s3">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">03 / LINEAGE</span><h2>谱系：四年，从蓝图到能规划</h2></div>
+    <p class="sec-sub">
+      2022 年那篇立场论文里，JEPA 还只是一张<b>蓝图</b>——包括分层 JEPA 的构想。四年后，LeCun 自己统计已有 4400 篇相关论文。
+      下面这条线是主线上的九个节点，<b>点一下看它到底解决了什么</b>。
+    </p>
+
+    <figure>
+      <div class="fig glow">
+        <div class="fig-h"><span class="t">FIG 3.1 // JEPA 主线演进</span><span class="n">点击节点切换</span></div>
+        <div class="tl2">
+          <div class="tl2-axis" id="tlAxis"></div>
+        </div>
+        <div class="detail" id="tlDetail">
+          <div class="dh"><span class="dt" id="tlT"></span><span class="did" id="tlId"></span><span class="dy" id="tlY"></span></div>
+          <p id="tlP"></p>
+          <div class="kv" id="tlK"></div>
+        </div>
+      </div>
+      <figcaption>
+        <b>读法：</b>2023—2024 是“能不能学出好表征”，2025 是“能不能规模化 + 接上语言”，2026 是“能不能端到端跑稳、能不能规划、能不能跨模态”。
+        每一格都在往前拱一格，但<b>没有哪一格同时把四道坎全过</b>（见 §9）。
+      </figcaption>
+    </figure>
+
+    <div class="grid3">
+      <div class="card c">
+        <div class="lab">2023 → 2024</div>
+        <h4>表征：能学出语义</h4>
+        <p>I-JEPA 证明<b>不靠手工数据增强</b>也能学出高语义表征；V-JEPA 把它搬到视频，学时空动态。</p>
+      </div>
+      <div class="card v">
+        <div class="lab">2025</div>
+        <h4>规模 + 语言</h4>
+        <p>V-JEPA 2 上了百万小时视频并接上动作；VL-JEPA 把语言放回<b>接口</b>位置，按需解码。</p>
+      </div>
+      <div class="card a">
+        <div class="lab">2026</div>
+        <h4>稳定 + 规划 + 跨模态</h4>
+        <p>LeWM 把超参从 6 个砍到 1 个；H-JEPA 做出分层；Platonic 证明跨模态对齐可以只靠“把正样本设计对”。</p>
+      </div>
+    </div>
+
+    <div class="quiz" data-answer="D">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 03</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">2026 年的 LeWorldModel（LeWM）在训练配方上的关键简化是什么？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">把 ViT 换成 CNN，放弃 Transformer</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">冻结一个大规模预训练视觉编码器，只训预测器</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">引入强化学习奖励信号来防止坍缩</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">只用两项损失（下一嵌入预测 + 高斯正则），可调超参从 6 个降到 1 个，端到端从像素训</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>B 是 DINO-WM 那类“foundation-based”做法——省事但放弃了端到端，且被预训练知识的上限卡住。LeWM 走的是相反方向：<b>不要 EMA、不要 stop-gradient、不要冻结编码器</b>，靠 SIGReg 一项正则把坍缩按住，15M 参数单卡几小时就能训完，规划比 DINO-WM 快约 48 倍。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= §4 ================= -->
+<section id="s4">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">04 / COLLAPSE</span><h2>难点一：表征坍缩——满分，但什么也没学到</h2></div>
+    <p class="sec-sub">
+      JEPA 的死穴。既然比对的两边<b>都是模型自己算的</b>，模型就可以偷懒：不管看到什么，都压成同一个向量。
+      预测器永远猜对，损失降到 0，训练“成功”——<b>可它什么也没学到</b>。就像两个同桌约好每题都填 C，答案永远一致，谁也没学会。
+    </p>
+
+    <figure>
+      <div class="fig glow">
+        <div class="fig-h"><span class="t">FIG 4.1 // 坍缩模拟器</span><span class="n">切换约束方式 · 拖动训练进度</span></div>
+        <div class="ctl">
+          <button class="btn" data-mode="none" aria-pressed="true">无约束（基线）</button>
+          <button class="btn" data-mode="proj" aria-pressed="false">只在投影端约束（LeJEPA 式）</button>
+          <button class="btn" data-mode="sadl" aria-pressed="false">+ SADL（编码端按需约束）</button>
+        </div>
+        <div class="ctl">
+          <div class="rng"><span>训练进度</span><input id="ep" type="range" min="0" max="100" value="0"><span class="readout" id="epv">epoch 0</span></div>
+          <button class="btn sm" id="play4" aria-pressed="false">▶ 训练</button>
+          <span class="readout" id="modeNote" style="color:var(--sub)"></span>
+        </div>
+        <div class="cv-wrap">
+          <div class="cv-box">
+            <div class="cap" style="color:var(--cyan)">编码器输出 H 的潜空间（前两维）</div>
+            <canvas id="cvC" width="520" height="300"></canvas>
+            <div class="say" id="sayC"></div>
+          </div>
+          <div class="cv-box">
+            <div class="cap" style="color:var(--amber)">10 个随机种子的结局</div>
+            <canvas id="cvD" width="520" height="300"></canvas>
+            <div class="say" id="sayD"></div>
+          </div>
+        </div>
+        <div class="gauges">
+          <div class="gauge">
+            <div class="gl">预测误差 ↓</div>
+            <div class="gv" id="gErr">—</div>
+            <div class="bar"><i id="bErr"></i></div>
+            <div class="gn">越低越好——但<b style="color:var(--red)">坍缩时它也是 0</b>，所以它不能单独当指标。</div>
+          </div>
+          <div class="gauge">
+            <div class="gl">编码器有效秩 ↑</div>
+            <div class="gv" id="gRank">—</div>
+            <div class="bar"><i id="bRank"></i></div>
+            <div class="gn">表征还剩多少“维度多样性”。坍缩时趋近 1。</div>
+          </div>
+          <div class="gauge">
+            <div class="gl">坍缩率（10 种子）</div>
+            <div class="gv" id="gCol">—</div>
+            <div class="bar"><i id="bCol"></i></div>
+            <div class="gn">SADL 论文摘要口径：基线 50% → 加 SADL 后 0%（10 个随机种子）。</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        <b>怎么读这张图：</b>左边每个点是一张输入图像在潜空间里的位置，颜色代表它的语义类别。坍缩就是所有点被吸到同一点。
+        注意右下角那三个读数——<b>预测误差最低的那一格，恰恰是学得最差的那一格</b>。这就是 JEPA 训练最反直觉的地方。
+      </figcaption>
+    </figure>
+
+    <h3>业内的三种防坍缩思路</h3>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>思路</th><th>代表</th><th>做法</th><th>代价</th></tr></thead>
+        <tbody>
+          <tr><td><b>架构补丁</b></td><td>I-JEPA / V-JEPA 2</td><td>EMA 目标编码器 + stop-gradient，目标是“自己过去的慢速副本”</td><td>多一份参数、多一套调度，工程复杂、难调</td></tr>
+          <tr><td><b>冻结预训练</b></td><td>DINO-WM</td><td>直接冻一个大视觉编码器，坍缩无从发生</td><td>放弃端到端，被预训练知识上限卡住；每帧 token 多，规划慢</td></tr>
+          <tr><td><b>显式分布约束</b></td><td>LeJEPA → LeWM</td><td>证明<b>各向同性高斯</b>是下游风险最小的嵌入分布，用 SIGReg 把它逼过去</td><td>只需 1 个超参，但极简环境（低本征维）可能过正则</td></tr>
+          <tr><td><b>补编码端的漏洞</b></td><td>SADL</td><td>发现编码器输出<b>从初始化起</b>就被共享分量主导，投影端的 BN 把均值减掉后梯度归零，事后正则救不回来</td><td>不加网络、不加参数，只在“供不应求”时对编码器单侧加约束</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note r"><b>SADL 的发现值得单独说：</b>过去大家把防坍缩正则加在投影层输出 Z 上，默认“Z 健康 ⇒ 编码器 H 也健康”。SADL 指出这个推理是错的——投影层里的 BatchNorm 会减掉批次均值，等于把那个共享分量<b>直接从梯度里抹掉</b>，投影端看起来漂漂亮亮，编码端的信息早就丢了。所以它的做法是比对“投影端要求的差异 q”和“编码端能供给的差异 k”，<b>供不应求时才推编码器一把</b>。论文报告：10 个种子下坍缩率 50% → 0%，有效秩提升 3.4—6.4 倍，潜空间预测误差降到基线的 1/20—1/303。</div>
+
+    <div class="quiz" data-answer="B">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 04</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">为什么“预测损失降到 0”在 JEPA 训练里不能当成功指标？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">因为 JEPA 的损失是余弦相似度，没有下界</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">因为坍缩解能让损失恒为 0——所有输入被压成同一向量时，预测天然“正确”</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">因为损失降到 0 说明学习率太小，模型没更新</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">因为 JEPA 训练时损失通常不收敛，会持续震荡</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>坍缩是一个<b>平凡解</b>：常量编码器让预测任务变得毫无难度，损失直接归零。所以判断 JEPA 训得好不好，必须看<b>第二个量</b>——表征的有效秩、方差、分布形状。A 是错的，SIGReg 用的正是把分布推向各向同性高斯；C、D 是实现层面的小毛病，和这条主线无关。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= §5 ================= -->
+<section id="s5">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">05 / PLANNING</span><h2>难点二：会预测，但不会决定</h2></div>
+    <p class="sec-sub">
+      世界模型擅长回答“做了这个动作，世界会变成什么样”。可要反过来决定“该做什么动作”，就得<b>搜索</b>：
+      在脑子里试几千条候选动作序列，挑一条最好的。这件事在测试时很贵——贵到没法上真机。
+    </p>
+
+    <figure>
+      <div class="fig glow">
+        <div class="fig-h"><span class="t">FIG 5.1 // 一次决策的代价</span><span class="n">PushT 任务 · 论文口径</span></div>
+        <svg viewBox="0 0 980 250" role="img" xmlns="http://www.w3.org/2000/svg">
+          <title>搜索式规划与直接控制的耗时对比</title>
+          <desc>LeWM + CEM 需要在 9000 条候选动作序列中搜索，单次规划约 1480 毫秒；INTACT 直接输出动作，耗时约 4.8 毫秒，约快 300 倍。</desc>
+          <text x="0" y="18" font-size="13" fill="#47587c" font-family="monospace">LeWM + CEM（交叉熵方法）</text>
+          <rect x="0" y="30" width="880" height="34" rx="3" fill="rgba(217,51,111,.14)" stroke="#d9336f"/>
+          <text x="866" y="47" text-anchor="end" dominant-baseline="central" font-size="14" fill="#d9336f" font-family="monospace" font-weight="700">≈ 1480 ms · 9000 条候选序列</text>
+          <text x="0" y="100" font-size="13" fill="#47587c" font-family="monospace">INTACT（免搜索，直接给动作）</text>
+          <rect x="0" y="112" width="3" height="34" rx="1" fill="#0a7cb0"/>
+          <text x="14" y="129" dominant-baseline="central" font-size="14" fill="#0a7cb0" font-family="monospace" font-weight="700">≈ 4.8 ms · 0 条候选</text>
+          <line x1="0" y1="176" x2="980" y2="176" stroke="#cbd7ec"/>
+          <text x="0" y="206" font-size="13.5" fill="#0d1730" font-weight="600">约 300× 加速，且成功率不降反升</text>
+          <text x="0" y="230" font-size="12.5" fill="#6b7b99">INTACT：四项视觉控制任务平均成功率 95.61%（一轮端到端训练、零测试时搜索）；LeWM + CEM 基线 85.75%。</text>
+        </svg>
+      </div>
+      <figcaption>
+        <b>为什么能免搜索：</b>INTACT 让模型看一眼目标图像，就<b>直接吐出一段动作</b>，而不是先预测一堆未来再挑。
+        换句话说，它把“预测器”的一部分改造成“策略”，代价是模型得学得更紧——论文里它共享一套四槽语法来做这件事。
+      </figcaption>
+    </figure>
+
+    <div class="grid3">
+      <div class="card a">
+        <div class="lab">BOTTLENECK</div>
+        <h4>测试时搜索</h4>
+        <p>每一步决策都要在<b>潜空间里 rollout 上千条序列</b>。V-JEPA 2 在真机上每步规划约 16 秒——比视频生成快，但仍远不是高频控制。</p>
+      </div>
+      <div class="card c">
+        <div class="lab">FIX · INTACT</div>
+        <h4>目标 → 动作直达</h4>
+        <p>把“目标图像”直接映射成动作方案，省掉搜索筛选。论文报告真机按铃实验 40 次成功 24 次，同一协议下 LeWM 接近零。</p>
+      </div>
+      <div class="card r">
+        <div class="lab">STILL OPEN</div>
+        <h4>长时程不确定性</h4>
+        <p>免搜索解决了“慢”，没解决“远”。<b>长期不确定性怎么在潜空间里建模</b>，目前没有公认的答案。</p>
+      </div>
+    </div>
+
+    <div class="note"><b>一个容易被忽略的评测问题：</b>有研究发现，在“规划”任务上表现很好的 JEPA 表征，拿去训实际操作策略时表现很差。这说明现在的评测偏<b>短视</b>——只检验模型在很短、很熟的范围内会不会迷路，没检验它学到的东西能不能支撑机器人完整学会一项技能。再加上表征是一串人类读不懂的向量，<b>你没法在机器人动手前检查它“以为”接下来会发生什么</b>。</div>
+
+    <div class="quiz" data-answer="C">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 05</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">INTACT 相对 LeWM + CEM 的核心改动是什么？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">把潜空间维度从 192 降到 16，减少计算量</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">用扩散模型生成动作序列，替代交叉熵方法</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">让模型从目标图像直接输出动作，去掉测试时的候选搜索</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">把训练数据从仿真换成真机遥操作</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>C。搜索本身才是瓶颈——9000 条候选序列不是“精度问题”，是<b>延迟问题</b>。A 方向的降维确实是 LeWM 相对 DINO-WM 快 48 倍的原因之一（每帧压成单个 192 维 token），但那不是 INTACT 的贡献。B、D 都与论文无关。注意：C 也不是“首创”——2026 年 5 月已有 GC-IDM 在 LeWM 上做过类似的事，把决策成本降到约百分之一。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= §6 ================= -->
+<section id="s6">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">06 / HIERARCHY</span><h2>难点三：长时程规划——分层</h2></div>
+    <p class="sec-sub">
+      LeCun 2022 年就写过“分层 JEPA”，但四年后才有一个可复现的完整实现 <b>H-JEPA</b>（AMI Labs + NYU + INRIA + Brown，
+      <code>arXiv:2610.06805</code>，代码与 93 个检查点全开源）。它把多个动作条件 JEPA <b>一层层堆起来</b>。
+    </p>
+
+    <figure>
+      <div class="fig glow">
+        <div class="fig-h"><span class="t">FIG 6.1 // 分层规划：高层给目标，低层给动作</span><span class="n">Visual AntMaze 成功率</span></div>
+        <svg viewBox="0 0 980 320" role="img" xmlns="http://www.w3.org/2000/svg">
+          <title>H-JEPA 分层世界模型示意</title>
+          <desc>三层 JEPA 堆叠：顶层在稀疏时间尺度上预测抽象潜状态，中间层把它细化为子目标，底层输出原始动作；右侧对比单层 LeWM 18% 与三层 H-JEPA 73% 的成功率。</desc>
+          <defs>
+            <marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#6d4df5"/>
+            </marker>
+          </defs>
+          <!-- 三层 -->
+          <rect x="0" y="12" width="380" height="70" rx="4" fill="rgba(109,77,245,.10)" stroke="#6d4df5"/>
+          <text x="18" y="36" font-size="14" fill="#6d4df5" font-weight="700" font-family="monospace">LEVEL 3 · 顶层</text>
+          <text x="18" y="60" font-size="12.5" fill="#47587c">看得最远，只保留慢变化的关键状态 · 朝目标规划</text>
+          <rect x="0" y="106" width="380" height="70" rx="4" fill="rgba(10,124,176,.08)" stroke="#cbd7ec"/>
+          <text x="18" y="130" font-size="14" fill="#0a7cb0" font-weight="700" font-family="monospace">LEVEL 2 · 中间层</text>
+          <text x="18" y="154" font-size="12.5" fill="#47587c">把上层预测的轨迹当作子目标，逐步细化</text>
+          <rect x="0" y="200" width="380" height="70" rx="4" fill="rgba(168,101,0,.08)" stroke="#cbd7ec"/>
+          <text x="18" y="224" font-size="14" fill="#a86500" font-weight="700" font-family="monospace">LEVEL 1 · 底层</text>
+          <text x="18" y="248" font-size="12.5" fill="#47587c">看得近、管得细 · 输出可执行的原始动作</text>
+          <path d="M190 82 L190 102" fill="none" stroke="#6d4df5" stroke-width="1.5" marker-end="url(#ar6)"/>
+          <path d="M190 176 L190 196" fill="none" stroke="#6d4df5" stroke-width="1.5" marker-end="url(#ar6)"/>
+          <text x="200" y="95" font-size="11.5" fill="#6b7b99" font-family="monospace">子目标 ↓</text>
+          <text x="200" y="189" font-size="11.5" fill="#6b7b99" font-family="monospace">子目标 ↓</text>
+          <text x="0" y="298" font-size="12.5" fill="#6b7b99">每层有自己的观测编码器、动作编码器、潜状态预测器；各层联合端到端训练，用 SIGReg 防坍缩。</text>
+          <!-- 右侧柱状 -->
+          <line x1="470" y1="270" x2="960" y2="270" stroke="#cbd7ec"/>
+          <text x="470" y="28" font-size="13" fill="#47587c" font-family="monospace">Visual AntMaze 成功率</text>
+          <rect x="520" y="212" width="110" height="58" rx="3" fill="rgba(217,51,111,.16)" stroke="#d9336f"/>
+          <text x="575" y="200" text-anchor="middle" font-size="17" fill="#d9336f" font-family="monospace" font-weight="700">18%</text>
+          <text x="575" y="292" text-anchor="middle" font-size="12" fill="#47587c">单层 LeWM</text>
+          <rect x="700" y="72" width="110" height="198" rx="3" fill="rgba(10,124,176,.14)" stroke="#0a7cb0"/>
+          <text x="755" y="60" text-anchor="middle" font-size="17" fill="#0a7cb0" font-family="monospace" font-weight="700">73%</text>
+          <text x="755" y="292" text-anchor="middle" font-size="12" fill="#47587c">三层 H-JEPA</text>
+          <text x="840" y="150" font-size="12" fill="#6b7b99">且规划所需</text>
+          <text x="840" y="168" font-size="12" fill="#6b7b99">算力更少</text>
+        </svg>
+      </div>
+      <figcaption>
+        <b>为什么必须分层：</b>LeCun 的例子——规划“去巴黎”时，脚下某一级台阶的高度不重要；走下楼梯时，这个细节决定你该怎样迈步。
+        <b>不同时间跨度需要不同信息</b>，所以每层得学自己的表征。
+      </figcaption>
+    </figure>
+
+    <div class="note"><b>别把“分层”当银弹：</b>论文自己写明——Push-T 上<b>超过两层反而变差</b>，作者把原因归到每个 epoch 能看到的训练 transition 数变少（三层约 58%、四层约 14%）。操作类数据里“上层自动丢掉细节”的效果也不明显。DROID 真机部分只做了<b>离线的轨迹保真度评估</b>，不是闭环成功率。</div>
+
+    <div class="quiz" data-answer="A">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 06</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">H-JEPA 在 Push-T 上超过两层后性能反而下降，论文给出的原因是什么？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">层数变多后每层每个 epoch 能看到的训练 transition 数量变少</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">SIGReg 在多层下失效，表征重新坍缩</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">底层动作编码器参数量不足，需要加大模型</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">分层后梯度无法回传到顶层，训练不稳定</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>A。这是<b>数据预算问题</b>，不是架构问题——层数越多，训练样本被摊薄，每层学到的动力学越粗糙。三层约 58%、四层约 14%（论文口径）。这也说明 H-JEPA 的“分层越好”是<b>任务依赖</b>的：迷宫里长时程抽象收益大，精细操作里收益小甚至为负。</p></details>
+    </div>
+  </div>
+</section>
+<!-- ================= §7 ================= -->
+<section id="s7">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">07 / MULTIMODAL</span><h2>难点四：把语言接回来</h2></div>
+    <p class="sec-sub">
+      JEPA 天然是无语言的——它吃的是视频和传感器信号。可智能体总得听得懂指令、说得出理由。
+      2026 年这条线上出了两件大事：<b>VL-JEPA</b> 把语言放回“接口”位置，<b>Platonic Reasoning</b> 证明跨模态对齐可以<b>不靠配对数据</b>。
+    </p>
+
+    <figure>
+      <div class="fig glow">
+        <div class="fig-h"><span class="t">FIG 7.1 // 1.09 亿参数 vs 720 亿参数</span><span class="n">WIT 基准 · 互为 10 近邻（越高越好）</span></div>
+        <svg viewBox="0 0 980 300" role="img" xmlns="http://www.w3.org/2000/svg">
+          <title>文本 JEPA 与大语言模型的跨模态对齐对比</title>
+          <desc>一个 1.09 亿参数、只读过维基百科文本的 JEPA，在与独立训练的视觉编码器 DINOv2 的对齐上，得分高于 Qwen2.5-72B、Llama-3-70B 与 CLIP 文本编码器。</desc>
+          <line x1="150" y1="20" x2="150" y2="252" stroke="#cbd7ec"/>
+          <g font-family="monospace">
+            <text x="140" y="42" text-anchor="end" font-size="13" fill="#0a7cb0" font-weight="700">Platonic JEPA · 1.09 亿</text>
+            <rect x="150" y="26" width="441" height="26" rx="2" fill="rgba(10,124,176,.20)" stroke="#0a7cb0"/>
+            <text x="601" y="43" font-size="14" fill="#0a7cb0" font-weight="700">.184</text>
+
+            <text x="140" y="84" text-anchor="end" font-size="13" fill="#0d1730">Qwen2.5-72B</text>
+            <rect x="150" y="68" width="369" height="26" rx="2" fill="#f6f9fe" stroke="#cbd7ec"/>
+            <text x="529" y="85" font-size="14" fill="#47587c">.154</text>
+
+            <text x="140" y="126" text-anchor="end" font-size="13" fill="#0d1730">Llama-3-70B</text>
+            <rect x="150" y="110" width="362" height="26" rx="2" fill="#f6f9fe" stroke="#cbd7ec"/>
+            <text x="522" y="127" font-size="14" fill="#47587c">.151</text>
+
+            <text x="140" y="168" text-anchor="end" font-size="13" fill="#0d1730">CLIP 文本编码器</text>
+            <rect x="150" y="152" width="297" height="26" rx="2" fill="#f6f9fe" stroke="#cbd7ec"/>
+            <text x="457" y="169" font-size="14" fill="#47587c">.124</text>
+
+            <text x="140" y="210" text-anchor="end" font-size="13" fill="#d9336f">下一词预测（同数据）</text>
+            <rect x="150" y="194" width="266" height="26" rx="2" fill="rgba(217,51,111,.14)" stroke="#d9336f"/>
+            <text x="426" y="211" font-size="14" fill="#d9336f">.111</text>
+
+            <text x="140" y="252" text-anchor="end" font-size="13" fill="#d9336f">坏视角 JEPA（同数据）</text>
+            <rect x="150" y="236" width="211" height="26" rx="2" fill="rgba(217,51,111,.14)" stroke="#d9336f"/>
+            <text x="371" y="253" font-size="14" fill="#d9336f">.088</text>
+          </g>
+          <text x="150" y="284" font-size="12.5" fill="#6b7b99">这个 1.09 亿的小模型<tspan fill="#47587c" font-weight="600">从未见过任何图片像素</tspan>，只读过维基百科文本；论文称它与 DINOv2 的对齐优于最高 2840 亿参数的语言模型。</text>
+        </svg>
+      </div>
+      <figcaption>
+        <b>关键不在“小模型赢了”，而在“怎么赢的：</b>它和 CLIP 不一样——CLIP 的文本塔是用 4 亿图文配对联合训练的，专为对齐而生；这个 JEPA 从头到尾<b>没见过任何配对</b>，靠的是把“正样本对”设计对。
+        论文把“预测下一个 token”归为<b>坏视角</b>，把“同一场景的不同观察”归为<b>好视角</b>，并在有限世界、单射观测、谱隙等假设下证明：不同模态的表征可以通过一次<b>旋转</b>对齐。
+      </figcaption>
+    </figure>
+
+    <div class="grid2">
+      <div class="card v">
+        <div class="lab">VL-JEPA · arXiv:2512.10942</div>
+        <h4>语言是接口，不是目标</h4>
+        <p>不再逐 token 生成答案，而是<b>预测目标文本的连续嵌入</b>，需要时才用一个小解码器把向量翻译成句子。
+          受控对比下可训练参数少 50%、表现更好；选择性解码让解码操作减少约 <b>2.85 倍</b>。模型总共 1.6B 参数，视觉塔是 V-JEPA 2，预测器是 Llama 3 的 Transformer 层。</p>
+      </div>
+      <div class="card c">
+        <div class="lab">PLATONIC · arXiv:2611.41696</div>
+        <h4>10 对样本就够了</h4>
+        <p>冻结一个目标模态的编码器（<b>anchor</b>）+ 无配对文本 + 通用语言模型 + <b>极少量配对</b>。
+          论文报告：只给 10 对标注，它在物理模拟的盲测问答上达到 <b>66.2%</b>，而两个开源 VLM 用同样 10 对微调后是 51.3%。睡眠 EEG、肺音这类<b>永远不会有配对数据</b>的科学模态，是它瞄准的场景。</p>
+      </div>
+    </div>
+
+    <div class="note c"><b>注意口径，别被标题带跑：</b>“训练数据只要 1/42”里的 <b>1/42 是相对“下一词预测”基线</b>，不是相对 Qwen2.5-72B——按 token 数是 14 倍，按唯一图片数是 435 倍。而且比的只是<b>跨模态对齐这一项</b>；截至今天，还没有一个 JEPA 模型在通用能力上和大模型正面打过一场。</div>
+
+    <div class="quiz" data-answer="B">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 07</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">Platonic Reasoning 里的 “anchor” 是什么角色？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">一个需要和文本联合训练的大规模视觉语言模型</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">目标模态上冻结的自监督编码器，充当对齐的上界</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">训练时用于稳定梯度的 EMA 目标网络</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">人工标注的锚点样本，用来启动少样本学习</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>B。四件原料：<b>冻结的目标模态编码器（anchor）+ 无配对文本 + 通用语言模型 + 极少量配对</b>。论文证明 anchor 决定了任何文本编码器能与它对齐的<b>上界</b>，而只在文本上训练的 Platonic JEPA 能达到这个上界。C 是 I-JEPA/V-JEPA 2 的防坍缩手段，和这里无关；D 说的“配对”确实存在，但只有 10 对，anchor 不是它。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= §8 ================= -->
+<section id="s8">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">08 / SCALING</span><h2>难点五：它能 scale 吗</h2></div>
+    <p class="sec-sub">
+      这是过去四年 JEPA 最缺的一块拼图：LLM 有 Chinchilla，JEPA 只有“某个模型在某个任务上更好”。
+      2026 年 12 月的 <b>LeVJEPA scaling law</b>（<code>arXiv:2612.06223</code>）第一次系统地回答了：编码器从 550 万到 10.1 亿参数、约 17 万小时视频，损失怎么随规模变化。
+    </p>
+
+    <figure>
+      <div class="fig glow">
+        <div class="fig-h"><span class="t">FIG 8.1 // 算力该花在模型上，还是数据上</span><span class="n">计算最优分配 · 新鲜数据情形</span></div>
+        <svg viewBox="0 0 980 300" role="img" xmlns="http://www.w3.org/2000/svg">
+          <title>LeVJEPA 与 Chinchilla 的数据-模型指数对比</title>
+          <desc>在新鲜数据情形下，LeVJEPA 计算最优的数据量随模型规模近似按平方根增长，指数约 0.49；Chinchilla 的指数约 1.19，近似线性。</desc>
+          <line x1="70" y1="250" x2="940" y2="250" stroke="#cbd7ec"/>
+          <line x1="70" y1="20" x2="70" y2="250" stroke="#cbd7ec"/>
+          <text x="505" y="282" text-anchor="middle" font-size="12.5" fill="#6b7b99" font-family="monospace">模型参数量 →（对数）</text>
+          <text x="24" y="135" text-anchor="middle" font-size="12.5" fill="#6b7b99" font-family="monospace" transform="rotate(-90 24 135)">最优数据量 →（对数）</text>
+          <!-- Chinchilla -->
+          <path d="M90 240 L900 40" fill="none" stroke="#d9336f" stroke-width="2" stroke-dasharray="6 5"/>
+          <text x="700" y="52" font-size="13" fill="#d9336f" font-family="monospace">Chinchilla：数据 ∝ N^1.19</text>
+          <!-- LeVJEPA -->
+          <path d="M90 240 L900 176" fill="none" stroke="#0a7cb0" stroke-width="2.5"/>
+          <text x="640" y="206" font-size="13" fill="#0a7cb0" font-family="monospace" font-weight="700">LeVJEPA：数据 ∝ N^0.49 ≈ √N</text>
+          <circle cx="900" cy="176" r="4" fill="#0a7cb0"/>
+          <circle cx="900" cy="40" r="4" fill="#d9336f"/>
+          <text x="90" y="28" font-size="12.5" fill="#47587c">同样把模型放大 100 倍：Chinchilla 要求数据也放大约 240 倍，LeVJEPA 只要求约 9.5 倍。</text>
+        </svg>
+      </div>
+      <figcaption>
+        <b>结论很实用：</b>LeVJEPA 数据效率更高，在<b>新鲜数据</b>上尤其明显——计算最优的分配会把更多额外算力给<b>模型规模</b>而不是数据。
+        换句话说：<b>数据越难搞到，就越该把参数堆上去</b>。同时论文报告预训练损失与下游表现高度相关（ImageNet-1K 相关系数 −0.898，Something-Something v2 −0.985，LIBERO 机器人操作 −0.871），说明损失下降确实会转化成能力。
+      </figcaption>
+    </figure>
+
+    <div class="grid3">
+      <div class="card c">
+        <div class="lab">SCALE</div>
+        <div class="big">5.5M → 1.01B</div>
+        <p>六档编码器（ViT-T 到 ViT-G），约 17 万小时视频。这是 JEPA 第一次有<b>系统性的规模研究</b>。</p>
+      </div>
+      <div class="card a">
+        <div class="lab">EFFICIENCY</div>
+        <div class="big a">5.6—20.8×</div>
+        <p>同训练轮次下，LeVJEPA 的预训练 FLOPs 比 V-JEPA 2 低 5.6—20.8 倍，指标持平或更好——<b>撕掉防坍缩补丁</b>换来的。</p>
+      </div>
+      <div class="card r">
+        <div class="lab">CAVEAT</div>
+        <h4>别过度外推</h4>
+        <p>10 亿参数在语言模型里<b>不算大</b>；平方根规律是在特定训练方案、约 27% 重复片段下得到的经验规律。LIBERO 那个数只用 5 个 checkpoint 拟合。</p>
+      </div>
+    </div>
+
+    <div class="quiz" data-answer="D">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 08</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">LeVJEPA 的 scaling law 在“新鲜数据”情形下给出的计算最优分配建议是什么？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">优先加数据，模型规模保持不变</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">模型和数据按 1:1 等比例放大</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">优先提高视频分辨率，token 数不变</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">把更多额外算力给模型规模；最优数据量近似随模型规模的平方根增长</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>D。这和 Chinchilla 的“近似线性”（指数约 1.19）形成对照。注意这是<b>新鲜数据</b>情形下的结论——数据稀缺时，堆参数比堆数据划算。A、B 是直觉上的做法；C 与规模研究无关（token 丢弃比例 ρ=0.95 才是 LeVJEPA 的省算力手段，丢得越多 ImageNet 指标反而从 33.9% 涨到 47.6%）。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= §9 ================= -->
+<section id="s9">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">09 / VERDICT</span><h2>“彻底解决”了吗：四道坎</h2></div>
+    <p class="sec-sub">
+      JEPA 不是黎曼猜想那种<b>有标准答案</b>的题目——它是一条路线，没有公认的终点，所以“解决”这个词本身就需要拆开看。
+      一个可操作的判据是这四条：<b>不产生负样本也不坍缩 / 能建模长期不确定性 / 多模态在潜空间统一对齐 / 足够简洁可扩展</b>。
+    </p>
+
+    <div class="tbl-scroll">
+      <table class="mx">
+        <thead>
+          <tr>
+            <th>工作</th>
+            <th class="ctr">① 防坍缩</th>
+            <th class="ctr">② 长期不确定性</th>
+            <th class="ctr">③ 多模态对齐</th>
+            <th class="ctr">④ 简洁可扩展</th>
+            <th>它真正推进的那一格</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>SADL</b><br><span style="font:400 11.5px var(--mono);color:var(--faint)">arXiv:2611.21596</span></td><td class="ctr yes">✓</td><td class="ctr no">—</td><td class="ctr no">—</td><td class="ctr half">△</td><td>把防坍缩的漏洞从投影端<b>追回到编码端</b>；不加网络不加参数</td></tr>
+          <tr><td><b>INTACT</b><br><span style="font:400 11.5px var(--mono);color:var(--faint)">arXiv:2607.26056</span></td><td class="ctr no">—</td><td class="ctr half">△</td><td class="ctr no">—</td><td class="ctr half">△</td><td>把“预测”改造成“决策”，去掉测试时搜索，约 300× 加速</td></tr>
+          <tr><td><b>H-JEPA</b><br><span style="font:400 11.5px var(--mono);color:var(--faint)">arXiv:2610.06805</span></td><td class="ctr half">△</td><td class="ctr yes">✓</td><td class="ctr no">—</td><td class="ctr half">△</td><td>把 2022 年的分层蓝图做成可复现实现，迷宫 18% → 73%</td></tr>
+          <tr><td><b>LeVJEPA</b><br><span style="font:400 11.5px var(--mono);color:var(--faint)">arXiv:2612.06223</span></td><td class="ctr half">△</td><td class="ctr no">—</td><td class="ctr no">—</td><td class="ctr yes">✓</td><td>证明能规模化，并给出与 Chinchilla 不同的最优分配</td></tr>
+          <tr><td><b>Platonic</b><br><span style="font:400 11.5px var(--mono);color:var(--faint)">arXiv:2611.41696</span></td><td class="ctr no">—</td><td class="ctr no">—</td><td class="ctr yes">✓</td><td class="ctr half">△</td><td>证明跨模态对齐可以不靠配对数据，10 对样本起步</td></tr>
+          <tr><td><b>VL-JEPA</b><br><span style="font:400 11.5px var(--mono);color:var(--faint)">arXiv:2512.10942</span></td><td class="ctr no">—</td><td class="ctr no">—</td><td class="ctr half">△</td><td class="ctr half">△</td><td>把语言降级为按需调用的接口，解码操作减少 2.85×</td></tr>
+          <tr style="background:rgba(217,51,111,.06)"><td><b>《Real Intelligence》</b><br><span style="font:400 11.5px var(--mono);color:var(--magenta)">未公开</span></td><td class="ctr" style="color:var(--faint)">?</td><td class="ctr" style="color:var(--faint)">?</td><td class="ctr" style="color:var(--faint)">?</td><td class="ctr" style="color:var(--faint)">?</td><td>方法名、论文、代码、权重——<b>截至 2026-12-14 全部为空</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="card g" style="border-color:rgba(10,128,85,.32);background:linear-gradient(180deg,rgba(10,128,85,.07),rgba(255,255,255,0))">
+        <div class="lab" style="color:var(--green)">已公开 · 可复现</div>
+        <h4>他确实有两把刷子</h4>
+        <p>SADL（MIT 协议，11 月开源）与 INTACT-JEPA（8 月开源）都是可跑的仓库。前者把坍缩率 50% → 0%，后者把单次动作规划从 1.48 秒压到 4.8 毫秒。
+          LeCun 7 月给 INTACT 点过赞、11 月转发 SADL 回过 “Nice”——<b>他不是跨界蹭热点，是一路看着这个学生</b>。</p>
+      </div>
+      <div class="card r">
+        <div class="lab" style="color:var(--red)">未公开 · 只有截图</div>
+        <h4>“解决”的那部分在哪</h4>
+        <p>流传的微信截图里他说“多模态范式被我革新了”“Qwen 那边已经炸了”“已经 scaling 出来了”，并透露论文叫《Real Intelligence》。
+          但截图里那张“同一起点、三句指令、三种后续”的图只标了验证集余弦相似度 0.73——<b>同一场景前后几帧本来就很像</b>，不和基线比看不出好坏。</p>
+      </div>
+    </div>
+
+    <div class="note r"><b>三个必须说清的事实边界：</b>① 截至 12 月 14 日，《Real Intelligence》的架构细节、参数规模、训练算力与多模态基准跑分<b>全部尚未公布</b>；② LeCun 的 👀 和“4400 篇论文”是<b>关注，不是学术背书</b>；③ “Qwen 约谈”目前停留在第三方转述阶段——有网友去问过 Qwen-VL 的人，对方说没炸、也没人跟他开会。
+    <br><b>另外，他自己的说法前后不一致：</b>在原帖下说“LLM 确实走错了路”，在群里却说 LLM“算”智能；而他 demo 里的系统<b>还要接上 LLM 和 Agent 才能用</b>。</div>
+
+    <h3>真要验证，看这三件事</h3>
+    <div class="grid3">
+      <div class="card c"><div class="lab">CHECK 1</div><h4>Scaling 曲线</h4><p>能不能在十亿甚至百亿参数规模下跑出清晰的曲线，而不只是小模型上的技巧。</p></div>
+      <div class="card c"><div class="lab">CHECK 2</div><h4>跨模态硬碰硬</h4><p>文本、图像、视频融合后，在主流推理与代码基准上能否给出<b>可独立复现</b>的正面较量。</p></div>
+      <div class="card c"><div class="lab">CHECK 3</div><h4>训练成本</h4><p>稳定性和算力效率，到底比成熟的 LLM 路线省下多少<b>真实</b>成本。</p></div>
+    </div>
+
+    <div class="quiz" data-answer="A">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 09</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">截至 2026 年 12 月 14 日，关于“孙俊涵彻底解决 JEPA”这件事，哪一项是已核实的事实？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">他此前公开的 SADL 与 INTACT 都已开源且结果可复现；新工作则尚无论文、代码或权重</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">《Real Intelligence》论文已上传 arXiv，代码在 GitHub 上线</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">LeCun 的 👀 是对该论文的正式学术背书</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">Qwen 团队已确认与他开会，多模态 embedding 路线将被改写</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>只有 A 是核过的。B：GitHub 最近一次更新是 12-04 的 CLEAR-LeWM 评测套件，Hugging Face 上只有 SADL 权重；C：LeCun 回的是表情和一句文献统计，那是<b>关注</b>；D：属第三方转述的聊天截图，有网友向 Qwen-VL 的人求证得到否认——两边都无法核实，但至少不是官方确认。
+      <br><b>公平的立场是：</b>开源前就下“没攻克”的结论对他不公平，把“彻底解决”直接当事实对读者不公平。先等开源。</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= §10 ================= -->
+<section id="s10">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">10 / AGI</span><h2>到 AGI：JEPA 在哪一格</h2></div>
+    <p class="sec-sub">
+      回到 LeCun 2022 年那张认知架构图。JEPA 不是全部——它是<b>世界模型那一格</b>，而整台机器还需要感知、代价、记忆、行动。
+      四年过去，这张图的完成度大约是：<b>世界模型这一格从“蓝图”长出了可跑的系统，其余几格仍然很薄</b>。
+    </p>
+
+    <figure>
+      <div class="fig glow">
+        <div class="fig-h"><span class="t">FIG 10.1 // 2022 年蓝图：自主智能体的六个模块</span><span class="n">高亮格 = 已有可跑实现</span></div>
+        <svg viewBox="0 0 980 300" role="img" xmlns="http://www.w3.org/2000/svg">
+          <title>LeCun 2022 自主智能体架构</title>
+          <desc>六个模块：Configurator 配置器、Perception 感知、World Model 世界模型（JEPA）、Cost 代价、Short-term Memory 短期记忆、Actor 行动者；世界模型一格以高亮标出，表示已有可跑实现。</desc>
+          <defs>
+            <marker id="ar10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#6b7b99"/>
+            </marker>
+          </defs>
+          <rect x="0" y="0" width="200" height="64" rx="4" fill="#f6f9fe" stroke="#cbd7ec"/>
+          <text x="16" y="26" font-size="13.5" fill="#0d1730" font-weight="700">Configurator</text>
+          <text x="16" y="46" font-size="12" fill="#6b7b99">配置器 · 按任务调制其他模块</text>
+
+          <rect x="0" y="88" width="200" height="64" rx="4" fill="#f6f9fe" stroke="#cbd7ec"/>
+          <text x="16" y="114" font-size="13.5" fill="#0d1730" font-weight="700">Perception</text>
+          <text x="16" y="134" font-size="12" fill="#6b7b99">感知 · 估计当前世界状态</text>
+
+          <rect x="0" y="176" width="200" height="64" rx="4" fill="#f6f9fe" stroke="#cbd7ec"/>
+          <text x="16" y="202" font-size="13.5" fill="#0d1730" font-weight="700">Short-term Memory</text>
+          <text x="16" y="222" font-size="12" fill="#6b7b99">短期记忆 · 追踪当前与预测状态</text>
+
+          <rect x="290" y="44" width="230" height="164" rx="4" fill="rgba(10,124,176,.11)" stroke="#0a7cb0" stroke-width="1.6"/>
+          <text x="405" y="84" text-anchor="middle" font-size="16" fill="#0a7cb0" font-weight="700">World Model</text>
+          <text x="405" y="108" text-anchor="middle" font-size="12.5" fill="#47587c" font-family="monospace">世界模型 = JEPA</text>
+          <text x="405" y="136" text-anchor="middle" font-size="12" fill="#6b7b99">预测可能的未来世界状态</text>
+          <text x="405" y="158" text-anchor="middle" font-size="12" fill="#6b7b99">I-JEPA → V-JEPA 2 → LeWM</text>
+          <text x="405" y="180" text-anchor="middle" font-size="12" fill="#6b7b99">→ H-JEPA → LeVJEPA</text>
+
+          <rect x="610" y="0" width="200" height="64" rx="4" fill="#f6f9fe" stroke="#cbd7ec"/>
+          <text x="626" y="26" font-size="13.5" fill="#0d1730" font-weight="700">Cost</text>
+          <text x="626" y="46" font-size="12" fill="#6b7b99">代价 · 内在代价 + 可训练 critic</text>
+
+          <rect x="610" y="176" width="200" height="64" rx="4" fill="#f6f9fe" stroke="#cbd7ec"/>
+          <text x="626" y="202" font-size="13.5" fill="#0d1730" font-weight="700">Actor</text>
+          <text x="626" y="222" font-size="12" fill="#6b7b99">行动者 · 找最优动作序列</text>
+
+          <rect x="860" y="88" width="120" height="64" rx="4" fill="rgba(168,101,0,.09)" stroke="#a86500"/>
+          <text x="920" y="114" text-anchor="middle" font-size="13" fill="#a86500" font-weight="700">动作</text>
+          <text x="920" y="134" text-anchor="middle" font-size="11.5" fill="#47587c" font-family="monospace">→ 真实世界</text>
+
+          <path d="M200 32 L244 32 L244 96 L286 96" fill="none" stroke="#6b7b99" stroke-width="1.2" marker-end="url(#ar10)"/>
+          <path d="M200 120 L286 120" fill="none" stroke="#6b7b99" stroke-width="1.2" marker-end="url(#ar10)"/>
+          <path d="M200 208 L244 208 L244 156 L286 156" fill="none" stroke="#6b7b99" stroke-width="1.2" marker-end="url(#ar10)"/>
+          <path d="M520 96 L560 96 L560 32 L606 32" fill="none" stroke="#6b7b99" stroke-width="1.2" marker-end="url(#ar10)"/>
+          <path d="M520 156 L560 156 L560 208 L606 208" fill="none" stroke="#6b7b99" stroke-width="1.2" marker-end="url(#ar10)"/>
+          <path d="M810 208 L836 208 L836 124 L856 124" fill="none" stroke="#6b7b99" stroke-width="1.2" marker-end="url(#ar10)"/>
+          <text x="0" y="278" font-size="12.5" fill="#6b7b99">所有模块都假定<tspan fill="#47587c" font-weight="600">可微</tspan>，一个模块的输出能拿到代价对它的梯度估计——这是“能用梯度学习做推理和规划”的前提。</text>
+        </svg>
+      </div>
+      <figcaption>
+        <b>还没长出来的部分：</b>Cost 模块（内在动机与可训练 critic）、Configurator（按任务调制参数）、以及能跨任务积累经验的记忆。
+        现在的 JEPA 系统基本只覆盖<b>“感知 → 世界模型 → 规划”</b>这一条竖线，Actor 一格由 INTACT 这类工作刚开了个头。
+      </figcaption>
+    </figure>
+
+    <h3>那 LLM 和 JEPA 到底谁对</h3>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>问题</th><th>LLM 路线</th><th>JEPA 路线</th></tr></thead>
+        <tbody>
+          <tr><td><b>擅长什么</b></td><td>数学、代码、推理、记忆、对话、Agent 编排——这些年的进展有目共睹</td><td>连续物理世界、高频控制、机器人、多模态传感器信号</td></tr>
+          <tr><td><b>学的是什么</b></td><td>文本是对世界的<b>压缩表征</b>：高效、抽象、有语义</td><td>更适合世界的高维表征，不局限在单通道语言</td></tr>
+          <tr><td><b>规划方式</b></td><td>在上下文里一步步推，靠外部工具和搜索</td><td>可以在<b>潜空间里并行生成多个“平行宇宙”</b>再挑最优——RL 型 LLM agent 很难做到</td></tr>
+          <tr><td><b>致命短板</b></td><td>没摸过世界，物理常识靠读；把不可预测的细节也硬要预测</td><td>无法沟通、对齐与安全无从谈起；<b>没人知道它在“想”什么</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note c"><b>最可能的结果不是替代，而是分工。</b>智源那场讨论里有个说法我认同：<b>“只有语言不行，没有语言也完全不行。”</b>
+      纯 JEPA 的人类无法与 Agent 沟通、告诉它目标；要把世界模型在预测什么讲出来，需要语言像 <b>user interface</b> 一样去理解 latent。所以 VL-JEPA 的形态——<b>底层是基于低层信号的 JEPA，冻结之后在上层构建语言接口</b>——很可能是相当长一段时间里的默认形态。
+      JEPA 世界模型可以帮语言模型生成更好的方案，语言模型也能反过来帮它构建更好的 JEPA。</div>
+
+    <div class="note r"><b>要留心的地方：</b>① <b>证据规模不对等</b>——LLM 有海量产品级验证，JEPA 的证据集中在四个仿真控制任务（PushT、Cube、Reacher、TwoRoom）、ImageNet-100 和有限的真机测试；② <b>潜空间不可解释</b>——人类没法在机器人动手前检查它“以为”接下来会发生什么；③ <b>先验不匹配</b>——SIGReg 逼向各向同性高斯，在 Two-Room 这种低本征维环境会过正则、掉点；④ <b>别拿 3D / 视频生成的热度给 JEPA 背书</b>——它管的是“世界会怎么变”，不是“这一帧好不好看”。</div>
+
+    <div class="closing">
+      <span class="big">JEPA = 不画下一帧，只预测下一刻的“理解”。</span>
+      <p>
+        它把“生成”这个动作从<b>数据空间</b>搬到了<b>表征空间</b>，换来三件事：省算力、能丢掉不可预测的细节、能并行想象多个未来。
+        代价是三件同样重的事：会坍缩、会看不见、说不清自己在想什么。
+        四年时间，四道坎各有人推了一格，<b>没有一行同时打满四个勾</b>——所以“彻底解决”这四个字，更像是一个方向上的宣言，而不是一个已交付的结论。
+        <br><br>
+        <b>接下来该盯的不是帖子，是仓库：</b>有没有方法名、论文、代码、可复现实验；覆盖单模态还是多模态、短时序还是长时序；有没有负样本、怎么防坍缩；靠不靠辅助网络、候选搜索、额外超参；能不能从窄任务外推到机器人、视频、3D。
+        一条 X 的传播速度，比一篇论文的复现速度快得多；一个表情，又会被当成背书。JEPA 的下一章，应该写在论文、代码和复现里。
+      </p>
+    </div>
+
+    <div class="quiz" data-answer="C">
+      <div class="quiz-head"><span class="quiz-tag">CHECK 10</span><span class="quiz-n">单选 · 点击选项即判</span></div>
+      <p class="quiz-q">按 VL-JEPA 与智源讨论给出的判断，语言模型和 JEPA 更可能是什么关系？</p>
+      <ul class="opts">
+        <li class="opt" data-k="A"><span class="k">A</span><span class="t">JEPA 会全面取代 LLM，token 生成范式将被淘汰</span><span class="mk"></span></li>
+        <li class="opt" data-k="B"><span class="k">B</span><span class="t">LLM 会吸收 JEPA，最终统一成一个自回归模型</span><span class="mk"></span></li>
+        <li class="opt" data-k="C"><span class="k">C</span><span class="t">分工：JEPA 做底层世界模型，语言作为上层接口按需调用</span><span class="mk"></span></li>
+        <li class="opt" data-k="D"><span class="k">D</span><span class="t">两条路线互不相干，会长期各自发展在不同行业</span><span class="mk"></span></li>
+      </ul>
+      <details class="quiz-key"><summary>解析</summary><p>C。理由有两条：<b>只有 JEPA 没法沟通</b>——目标怎么告诉它、对齐和安全怎么谈，都需要语言；<b>只有语言没法理解世界</b>——连续、高维、带噪声的传感器数据不是文字能高效表达的。VL-JEPA 的形态正是“底层 JEPA 冻结 + 上层语言接口”，连它自己都说目标“不是提出 VLM 的通用替代品”——推理、工具使用、Agent 行为这些地方，token 生成式 VLM 依然更强。</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="hr"></div></div>
+
+<!-- ================= refs ================= -->
+<section id="refs">
+  <div class="wrap">
+    <div class="sec-h"><span class="sec-n">REFS</span><h2>论文与来源</h2></div>
+    <p class="sec-sub">编号与 arXiv 标识均经检索核对；未公开的工作不在此列。数字均为各论文自报口径，未做独立复现。</p>
+    <ol class="refs">
+      <li><b>Yann LeCun.</b> A Path Towards Autonomous Machine Intelligence. 2022.06（立场论文，JEPA 与分层 JEPA 蓝图）<br><span class="id">OpenReview: BZ5a1r-kVsf</span></li>
+      <li><b>Assran et al.</b> Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture (I-JEPA). CVPR 2023.<br><span class="id">arXiv:2301.08243</span></li>
+      <li><b>Bardes et al.</b> Revisiting Feature Prediction for Learning Visual Representations from Video (V-JEPA). 2024.<br><span class="id">arXiv:2404.08471</span></li>
+      <li><b>Assran et al.</b> V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning. 2025.06.<br><span class="id">arXiv:2506.09985</span></li>
+      <li><b>Balestriero &amp; LeCun.</b> LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics (SIGReg). 2025.11.<br><span class="id">arXiv:2511.08544</span></li>
+      <li><b>Chen et al.</b> VL-JEPA: Joint Embedding Predictive Architecture for Vision-language. 2025.12（v2 2026.02）.<br><span class="id">arXiv:2512.10942</span></li>
+      <li><b>Maes, Le Lidec, Scieur, LeCun, Balestriero.</b> LeWorldModel: Stable End-to-End JEPA from Pixels. 2026.03.<br><span class="id">arXiv:2603.19312</span></li>
+      <li><b>Zhang, Terver, Rabbat, LeCun, Balestriero.</b> H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning. 2026.10.<br><span class="id">arXiv:2610.06805</span></li>
+      <li><b>Balestriero &amp; LeCun.</b> Platonic Reasoning: Open-World Multimodal Reasoning Without Training on Paired Data. 2026.11.30.<br><span class="id">arXiv:2611.41696</span></li>
+      <li><b>Sun, Feng, Liu, Xu, Ye, Han, Bai, Zhang, Zhao, Zhang.</b> SADL: On the Demand-Supply Geometry of Representation Collapse. 2026.11.16（49 页，MIT 开源）.<br><span class="id">arXiv:2611.21596</span></li>
+      <li><b>Sun et al.</b> INTACT（免搜索的目标条件控制）. 2026.07 首版，12.03 更新.<br><span class="id">arXiv:2607.26056</span></li>
+      <li><b>Scaling Laws for End-to-End LeVJEPA Pretraining.</b> 2026.12.03.<br><span class="id">arXiv:2612.06223</span></li>
+      <li><b>LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics.</b> 2026.08.<br><span class="id">arXiv:2608.27395</span></li>
+    </ol>
+    <div class="note" style="margin-top:22px"><b>事件类信息源：</b>X 原帖与回复截图（2026-12-13 / 12-14）；AMI Labs 融资与时间线（2026-03，10.3 亿美元种子轮、估值 35 亿美元）；LeCun 关于“4400 篇 JEPA 论文”的公开回复。截图类内容（微信群聊、实验图）无法独立核实，页面中均已标注为“未公开 / 仅截图”。</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b>本页说明：</b>示意图均为机制说明，不代表任何具体实现的张量形状或真实数据；柱状图数字取自各论文自报结果，口径互不相同，不可横向严格比较。</div>
+    <div>“彻底解决 JEPA”一事的相关说法截至 <b>2026-12-14</b> 仍无公开论文、代码或权重；后续以作者仓库与 arXiv 为准。</div>
+    <div style="margin-top:8px">Starnever · 2026-12-14 · 单页自包含，无外部依赖 · 交互与图形均为内联 SVG / Canvas</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var C = {bg:'#ffffff', ink:'#0d1730', sub:'#47587c', faint:'#6b7b99', cyan:'#0a7cb0', violet:'#6d4df5', magenta:'#d9336f', amber:'#a86500', green:'#0a8055', red:'#d43a3a', line:'#cbd7ec'};
+
+  /* ============ FIG 1.1 像素 vs 表征 ============ */
+  var cvA = document.getElementById('cvA'), cvB = document.getElementById('cvB');
+  var kEl = document.getElementById('k'), kv = document.getElementById('kv');
+  var sayA = document.getElementById('sayA'), sayB = document.getElementById('sayB');
+  var play1 = document.getElementById('play1'), t1 = null;
+  var W = 520, H = 300;
+  var leaves = [], i;
+  for (i = 0; i < 26; i++) {
+    var a = (i / 26) * Math.PI * 2, r = 34 + ((i * 37) % 30);
+    leaves.push({x: 392 + Math.cos(a) * r, y: 108 + Math.sin(a) * r * 0.8, p: (i * 53) % 7});
+  }
+  function rnd(seed) { var x = Math.sin(seed * 12.9898) * 43758.5453; return x - Math.floor(x); }
+
+  function drawA(k) {
+    var g = cvA.getContext('2d');
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#eef3fb'; g.lineWidth = 1;
+    for (var y = 30; y < H; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.strokeStyle = '#cbd7ec'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, 250); g.lineTo(W, 250); g.stroke();
+    // 树
+    g.strokeStyle = '#8494b0'; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(392, 250); g.lineTo(392, 130); g.stroke();
+    var amp = k * 3.4;
+    for (var j = 0; j < leaves.length; j++) {
+      var L = leaves[j];
+      var dx = (rnd(L.p + k * 3.1) - 0.5) * amp * 2, dy = (rnd(L.p * 2 + k * 1.7) - 0.5) * amp * 2;
+      g.fillStyle = 'rgba(10,128,85,' + (0.75 - k * 0.05) + ')';
+      g.beginPath(); g.ellipse(L.x + dx, L.y + dy, 7, 4, rnd(L.p) * 3, 0, 6.28); g.fill();
+    }
+    // 球
+    var bx = 80 + k * 30, by = 250 - Math.sin((k / 10) * Math.PI) * 120;
+    g.fillStyle = C.magenta; g.beginPath(); g.arc(bx, by, 11, 0, 6.28); g.fill();
+    // 噪声
+    var n = Math.round(k * k * 16);
+    for (var q = 0; q < n; q++) {
+      g.fillStyle = 'rgba(217,51,111,' + (0.10 + rnd(q + k) * 0.22) + ')';
+      g.fillRect(rnd(q * 1.3 + k) * W, rnd(q * 2.1 + k * 3) * H, 3 + rnd(q) * 5, 2 + rnd(q * 5) * 4);
+    }
+    g.fillStyle = C.faint; g.font = '600 11px ui-monospace,monospace';
+    g.fillText('PREDICT FRAME t+' + k, 12, 20);
+    g.fillStyle = C.magenta;
+    g.fillText('噪声像素 ' + n, 12, 38);
+  }
+
+  function drawB(k) {
+    var g = cvB.getContext('2d');
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#eef3fb'; g.lineWidth = 1;
+    for (var y = 30; y < H; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.strokeStyle = '#cbd7ec'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, 250); g.lineTo(W, 250); g.stroke();
+    g.strokeStyle = '#8494b0'; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(392, 250); g.lineTo(392, 130); g.stroke();
+    for (var j = 0; j < leaves.length; j++) {
+      g.fillStyle = 'rgba(71,88,124,.13)';
+      g.beginPath(); g.arc(leaves[j].x, leaves[j].y, 3, 0, 6.28); g.fill();
+    }
+    g.fillStyle = C.faint; g.font = '600 10px ui-monospace,monospace';
+    g.fillText('树叶：丢弃', 420, 60);
+    // 轨迹
+    g.strokeStyle = 'rgba(10,124,176,.45)'; g.setLineDash([4, 4]); g.lineWidth = 1.5;
+    g.beginPath();
+    for (var s = 0; s <= 10; s++) {
+      var px = 80 + s * 30, py = 250 - Math.sin((s / 10) * Math.PI) * 120;
+      if (s === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.stroke(); g.setLineDash([]);
+    var bx = 80 + k * 30, by = 250 - Math.sin((k / 10) * Math.PI) * 120;
+    g.fillStyle = C.cyan; g.beginPath(); g.arc(bx, by, 11, 0, 6.28); g.fill();
+    g.strokeStyle = C.cyan; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(bx, by, 17, 0, 6.28); g.stroke();
+    // 表征向量
+    var dims = [['球位置', 0.25 + k * 0.07], ['速度', 0.85 - k * 0.06], ['是否落地', k > 6 ? 0.9 : 0.12], ['遮挡关系', 0.3], ['地面高度', 0.55], ['树叶', 0.02]];
+    g.fillStyle = C.faint; g.font = '600 10px ui-monospace,monospace';
+    g.fillText('LATENT z  (抽象向量)', 12, 20);
+    for (var d = 0; d < dims.length; d++) {
+      var yy = 40 + d * 16;
+      g.fillStyle = C.sub; g.font = '10px -apple-system,"Microsoft YaHei",sans-serif';
+      g.fillText(dims[d][0], 12, yy + 8);
+      g.fillStyle = '#e3eaf6'; g.fillRect(78, yy, 110, 9);
+      g.fillStyle = dims[d][0] === '树叶' ? 'rgba(71,88,124,.35)' : C.cyan;
+      g.fillRect(78, yy, 110 * Math.max(0.02, Math.min(1, dims[d][1])), 9);
+    }
+    g.fillStyle = C.cyan; g.font = '600 11px ui-monospace,monospace';
+    g.fillText('PREDICT z(t+' + k + ')', 12, 152);
+    g.fillStyle = C.green;
+    g.fillText('噪声像素 0', 12, 170);
+  }
+
+  function upd1() {
+    var k = +kEl.value;
+    kv.textContent = 'k = ' + k;
+    drawA(k); drawB(k);
+    sayA.innerHTML = '第 ' + k + ' 步：<b>每片叶子都必须画出来</b>，而叶子怎么抖是随机的 → 预算烧在噪声上，画面越来越脏。';
+    sayB.innerHTML = '第 ' + k + ' 步：只更新<b>球的位置、速度、会不会落地</b>；树叶那一维直接归零，不进损失。';
+  }
+  kEl.addEventListener('input', upd1);
+  play1.addEventListener('click', function () {
+    if (t1) { clearInterval(t1); t1 = null; play1.setAttribute('aria-pressed', 'false'); play1.textContent = '▶ 自动播放'; return; }
+    play1.setAttribute('aria-pressed', 'true'); play1.textContent = '❚❚ 暂停';
+    t1 = setInterval(function () {
+      var v = (+kEl.value) % 10 + 1; kEl.value = v; upd1();
+    }, 700);
+  });
+  upd1();
+
+  /* ============ §2 架构方块 ============ */
+  var archData = [
+    {t: 'x-encoder · 上下文编码器', id: 'f_θ(x) → s_x', p: '只读<b>看得见的部分</b>。I-JEPA 里是“整张图去掉几块”，V-JEPA 里是“整段视频去掉若干时空块”。它决定<b>什么被留下来</b>——这是 JEPA 唯一的“取舍开关”。'},
+    {t: 'y-encoder · 目标编码器', id: 'f_θ̄(y) → s_y', p: '给出“标准答案”的向量。早期实现里它是上下文编码器的 <b>EMA 慢速副本</b>（V-JEPA 2 至今如此），目标就是自己过去的版本；LeWM 这类新工作已经把它和主编码器<b>合并</b>，靠分布正则防坍缩。'},
+    {t: 'predictor · 预测器', id: '(s_x, z) → ŝ_y', p: '在<b>向量空间</b>里做预测，不碰像素。它吃两类输入：上下文表征 s_x 和条件 z。LeWM 的预测器是 6 层 AdaLN Transformer；VL-JEPA 直接用 Llama 3 的 Transformer 层。'},
+    {t: '条件 z · 预测的语境', id: '动作 / 遮罩位置 / query', p: '决定“预测什么”。I-JEPA 里 z 是<b>被遮住区域的位置</b>；V-JEPA 2-AC 和 LeWM 里 z 是<b>机器人动作</b>——这才是“世界模型”与“表征学习”的分界线；VL-JEPA 里 z 是<b>一句文本 query</b>。'}
+  ];
+  var blks = document.querySelectorAll('#arch .blk'), archD = document.getElementById('archD');
+  Array.prototype.forEach.call(blks, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(blks, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      var d = archData[+b.getAttribute('data-i')];
+      archD.innerHTML = '<div class="dh"><span class="dt">' + d.t + '</span><span class="did">' + d.id + '</span></div><p>' + d.p + '</p>';
+    });
+  });
+
+  /* ============ §3 时间线 ============ */
+  var TL = [
+    {y: '2022.06', n: 'JEPA 蓝图', t: 'A Path Towards Autonomous Machine Intelligence', id: 'OpenReview: BZ5a1r-kVsf', p: 'LeCun 的立场论文。提出<b>非生成式</b>的预测世界模型：不在像素里重建，而在表征空间里预测。同时给出<b>分层 JEPA</b> 构想与六模块认知架构（Configurator / Perception / World Model / Cost / Short-term Memory / Actor）。此时它还只是一张蓝图。', kv: ['首次提出 JEPA', '分层 JEPA 构想', '全模块可微']},
+    {y: '2023.01', n: 'I-JEPA', t: 'Self-Supervised Learning from Images with a JEPA', id: 'arXiv:2301.08243 · CVPR 2023', p: '图像版。从<b>单个上下文块</b>预测同一张图里多个目标块的表征。核心设计是掩码策略：目标块要足够大（才有语义）、上下文块要空间分布足够开（才有信息）。<b>不依赖手工数据增强</b>，ViT-H/14 在 16 张 A100 上不到 72 小时训完。', kv: ['单视图 · 无数据增强', 'ViT-H/14 <72h', '语义级表征']},
+    {y: '2024.04', n: 'V-JEPA', t: 'Revisiting Feature Prediction for Learning Visual Representations from Video', id: 'arXiv:2404.08471', p: '视频版。掩掉若干<b>时空块</b>，预测被遮部分的特征。冻结评测下在 K400、SSv2、AVA 上超过像素重建方法（VideoMAE、OmniMAE、Hiera）。关键消融：只用前几帧做上下文（causal）反而变差，随机 tube 掩码则语义质量低。', kv: ['时空掩码预测', '冻结评测超像素重建', '多块掩码最优']},
+    {y: '2025.06', n: 'V-JEPA 2', t: 'Self-Supervised Video Models Enable Understanding, Prediction and Planning', id: 'arXiv:2506.09985', p: '两阶段。第一阶段在<b>百万小时视频</b>上做无动作的掩码特征预测（编码器到 ViT-g 约 1B）；第二阶段<b>冻结编码器</b>，用不到 62 小时 DROID 机器人数据训一个动作条件预测器 V-JEPA 2-AC，在潜空间里做 MPC 规划，<b>零样本</b>部署到两个新实验室的 Franka 机械臂。', kv: ['1M 小时视频', '<62h 机器人数据', '零样本真机抓放']},
+    {y: '2025.11', n: 'LeJEPA', t: 'Provable and Scalable Self-Supervised Learning Without the Heuristics', id: 'arXiv:2511.08544', p: '给 JEPA 补上理论。证明<b>各向同性高斯</b>是让下游预测风险最小的嵌入分布，并提出 <b>SIGReg</b>（随机投影 + 一维特征函数检验）把嵌入逼过去。结果是：<b>单超参、线性复杂度、不要 stop-gradient / teacher-student / EMA</b>，实现约 50 行代码。ViT-H/14 在 ImageNet-1K 冻结线性探针 79%。', kv: ['SIGReg 正则', '单超参 · 约 50 行', 'IN1K 冻结探针 79%']},
+    {y: '2025.12', n: 'VL-JEPA', t: 'Joint Embedding Predictive Architecture for Vision-language', id: 'arXiv:2512.10942（v2 2026.02）', p: '把语言接回来，但<b>降级为接口</b>：不逐 token 生成答案，而是预测目标文本的连续嵌入，需要时才用小解码器翻译成句子。受控对比下可训练参数少 50% 且表现更好；<b>选择性解码</b>让解码操作减少约 2.85 倍。视觉塔是 V-JEPA 2，预测器用 Llama 3 层。', kv: ['1.6B 参数', '解码操作 −2.85×', '分类 / 检索 / VQA 统一']},
+    {y: '2026.03', n: 'LeWM', t: 'LeWorldModel: Stable End-to-End JEPA from Pixels', id: 'arXiv:2603.19312', p: '第一个<b>端到端从原始像素</b>稳定训练的 JEPA 世界模型。只有两项损失（下一嵌入 MSE + SIGReg），可调损失超参从 6 个降到 <b>1 个</b>。约 15M 参数、单卡几小时；每帧压成单个 192 维 token，规划约 1 秒 vs DINO-WM 47 秒，<b>约 48 倍</b>。', kv: ['超参 6 → 1', '15M 参数单卡', '规划快 48×']},
+    {y: '2026.10', n: 'H-JEPA', t: 'End-to-End Learning of Hierarchical World Models for Visual Planning', id: 'arXiv:2610.06805', p: 'AMI Labs + NYU + INRIA + Brown。把多个动作条件 JEPA <b>逐层堆叠</b>，每层有自己的潜空间与时间尺度，联合端到端训练。规划自上而下：顶层朝目标规划 → 它的预测成为下层子目标 → 底层输出原始动作。Visual AntMaze 成功率 <b>18% → 73%</b>，且规划算力更少。代码与 93 个检查点 MIT 开源。', kv: ['分层潜空间', 'AntMaze 18% → 73%', 'MIT 全开源']},
+    {y: '2026.11', n: 'Platonic', t: 'Platonic Reasoning: Open-World Multimodal Reasoning Without Training on Paired Data', id: 'arXiv:2611.41696', p: 'Balestriero & LeCun。四件原料：冻结的目标模态编码器（<b>anchor</b>）+ 无配对文本 + 通用语言模型 + 极少量配对。1.09 亿参数、只读维基百科的文本 JEPA，与 DINOv2 的对齐<b>优于最高 2840 亿参数的语言模型</b>；只用 10 对标注，物理模拟盲测 66.2% vs 微调 VLM 51.3%。', kv: ['1.09 亿 vs 2840 亿', '10 对标注起步', '无配对数据对齐']},
+    {y: '2026.12', n: 'LeVJEPA 律', t: 'Scaling Laws for End-to-End LeVJEPA Pretraining', id: 'arXiv:2612.06223', p: '第一次系统研究 JEPA 怎么 scale：编码器 5.5M—1.01B、约 17 万小时视频。发现与 Chinchilla 不同——新鲜数据下<b>计算最优的数据量近似随模型规模的平方根增长</b>（指数 0.49 vs 1.19），也就是该把更多算力给模型而不是数据。预训练损失与下游表现强相关（IN1K −0.898、SSv2 −0.985）。', kv: ['5.5M → 1.01B', '数据 ∝ N^0.49', '损失 ↔ 能力强相关']}
+  ];
+  var axis = document.getElementById('tlAxis');
+  var tlT = document.getElementById('tlT'), tlId = document.getElementById('tlId'), tlY = document.getElementById('tlY'), tlP = document.getElementById('tlP'), tlK = document.getElementById('tlK');
+  function selTL(idx) {
+    Array.prototype.forEach.call(axis.children, function (n, i) { n.setAttribute('aria-selected', i === idx ? 'true' : 'false'); });
+    var d = TL[idx];
+    tlT.textContent = d.t; tlId.textContent = d.id; tlY.textContent = d.y; tlP.innerHTML = d.p;
+    tlK.innerHTML = d.kv.map(function (x) { return '<span>' + x + '</span>'; }).join('');
+  }
+  TL.forEach(function (d, i) {
+    var b = document.createElement('button');
+    b.className = 'node'; b.type = 'button';
+    b.innerHTML = '<div class="yr">' + d.y + '</div><div class="dot"></div><div class="nm">' + d.n + '</div>';
+    b.addEventListener('click', function () { selTL(i); });
+    axis.appendChild(b);
+  });
+  selTL(6);
+
+  /* ============ §4 坍缩模拟器 ============ */
+  var cvC = document.getElementById('cvC'), cvD = document.getElementById('cvD');
+  var epEl = document.getElementById('ep'), epv = document.getElementById('epv');
+  var modeBtns = document.querySelectorAll('[data-mode]');
+  var sayC = document.getElementById('sayC'), sayD = document.getElementById('sayD'), modeNote = document.getElementById('modeNote');
+  var gErr = document.getElementById('gErr'), gRank = document.getElementById('gRank'), gCol = document.getElementById('gCol');
+  var bErr = document.getElementById('bErr'), bRank = document.getElementById('bRank'), bCol = document.getElementById('bCol');
+  var play4 = document.getElementById('play4'), t4 = null;
+  var mode = 'none';
+  var PTS = [], COLORS = [C.cyan, C.violet, C.amber];
+  for (i = 0; i < 96; i++) {
+    var cls = i % 3, ang = (cls / 3) * 6.28 + 0.4;
+    var rr = 55 + rnd(i * 1.7) * 34;
+    PTS.push({cx: Math.cos(ang) * rr * 1.5, cy: Math.sin(ang) * rr * 0.85, jx: (rnd(i * 3.3) - 0.5) * 30, jy: (rnd(i * 5.1) - 0.5) * 30, c: cls, seed: i});
+  }
+  var CFG = {
+    none: {c: 1.00, err: 0.01, rank: 1.0, col: 5, note: '基线：没有任何防坍缩约束。',
+      sayC: '<b>全部点挤成一团。</b>编码器把所有输入都映射成同一个向量——预测器永远猜对，损失归零，但表征里没有任何信息。',
+      sayD: '<b>基线坍缩率 50%。</b>SADL 论文摘要口径：10 个随机种子下，原方案的坍缩率为 50%；另有诊断提到未加约束时还会出现严重退化。'},
+    proj: {c: 0.72, err: 0.03, rank: 2.1, col: null, note: '只在投影层输出 Z 上加正则（LeJEPA 式）。',
+      sayC: '<b>投影端看起来正常，编码端已经退化。</b>投影层里的 BatchNorm 减掉批次均值，把那个共享分量从梯度里抹掉——正则加在它后面救不回来。',
+      sayD: '<b>仍然救不回来。</b>这正是 SADL 指出的漏洞：约束加在投影端，编码器输出 H 的差异早已被抹平，事后正则无能为力。<b>图中种子结局为机制示意</b>——论文摘要只给了基线 50% 与加 SADL 后 0% 两个数。'},
+    sadl: {c: 0.06, err: 0.18, rank: 5.2, col: 0, note: 'SADL：比对“投影端要求的差异”与“编码端能供给的差异”，供不应求时才约束编码器。',
+      sayC: '<b>三个簇仍然分开。</b>约束只作用在编码器输出 H 上，且只在供给不足时生效——不引入辅助网络、不加可训练参数、不改架构。',
+      sayD: '<b>坍缩率降到 0%。</b>论文摘要口径：10 个随机种子下 50% → 0%；有效秩提升 3.4—6.4 倍，潜空间预测误差降到基线的 1/20—1/303。'}
+  };
+
+  function drawC(p) {
+    var g = cvC.getContext('2d'), cfg = CFG[mode], c = cfg.c * p;
+    g.clearRect(0, 0, W, H); g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#eef3fb'; g.lineWidth = 1;
+    for (var q = 0; q < W; q += 40) { g.beginPath(); g.moveTo(q, 0); g.lineTo(q, H); g.stroke(); }
+    for (var y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.strokeStyle = '#cbd7ec'; g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+    for (var j = 0; j < PTS.length; j++) {
+      var P = PTS[j];
+      var x = W / 2 + (P.cx + P.jx) * (1 - c) + (rnd(P.seed + p * 40) - 0.5) * c * 14;
+      var y2 = H / 2 + (P.cy + P.jy) * (1 - c) + (rnd(P.seed * 2 + p * 40) - 0.5) * c * 14;
+      g.fillStyle = COLORS[P.c];
+      g.globalAlpha = 0.85;
+      g.beginPath(); g.arc(x, y2, 4, 0, 6.28); g.fill();
+    }
+    g.globalAlpha = 1;
+    g.fillStyle = C.faint; g.font = '600 11px ui-monospace,monospace';
+    g.fillText('ENCODER OUTPUT H', 12, 20);
+    g.fillStyle = c > 0.5 ? C.red : C.green;
+    g.fillText(c > 0.5 ? 'COLLAPSED' : (c > 0.3 ? 'DEGRADED' : 'HEALTHY'), 12, 38);
+  }
+
+  function drawD(p) {
+    var g = cvD.getContext('2d'), cfg = CFG[mode];
+    g.clearRect(0, 0, W, H); g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    var cols = 5, rows = 2, cw = 96, ch = 132, ox = 14, oy = 22;
+    var collapsedSeeds = mode === 'sadl' ? [] : [1,3,4,7,8];
+    for (var s = 0; s < 10; s++) {
+      var cx = ox + (s % cols) * (cw + 4), cy = oy + Math.floor(s / cols) * (ch + 12);
+      var bad = collapsedSeeds.indexOf(s) >= 0;
+      var c = bad ? cfg.c * p : (mode === 'sadl' ? 0.06 * p : 0.35 * p);
+      g.strokeStyle = bad ? 'rgba(212,58,58,.55)' : 'rgba(10,128,85,.45)';
+      g.fillStyle = '#f6f9fe';
+      g.fillRect(cx, cy, cw, ch); g.strokeRect(cx + .5, cy + .5, cw - 1, ch - 1);
+      for (var j = 0; j < 30; j++) {
+        var P = PTS[(j * 3 + s) % PTS.length];
+        var x = cx + cw / 2 + (P.cx + P.jx) * 0.32 * (1 - c) + (rnd(P.seed + s) - 0.5) * c * 8;
+        var y2 = cy + ch / 2 + (P.cy + P.jy) * 0.34 * (1 - c) + (rnd(P.seed * 3 + s) - 0.5) * c * 8;
+        g.fillStyle = COLORS[P.c]; g.globalAlpha = 0.8;
+        g.beginPath(); g.arc(x, y2, 2.4, 0, 6.28); g.fill();
+      }
+      g.globalAlpha = 1;
+      g.fillStyle = bad ? C.red : C.green; g.font = '600 10px ui-monospace,monospace';
+      g.fillText('seed ' + (s + 1), cx + 7, cy + 15);
+      g.fillText(bad ? 'COLLAPSE' : 'OK', cx + 7, cy + ch - 9);
+    }
+    g.fillStyle = C.faint; g.font = '600 11px ui-monospace,monospace';
+    g.fillText('10 RANDOM SEEDS', 12, 16);
+  }
+
+  function upd4() {
+    var p = +epEl.value / 100, cfg = CFG[mode];
+    epv.textContent = 'epoch ' + epEl.value;
+    drawC(p); drawD(p);
+    var err = 1 - (1 - cfg.err) * p, rank = 1 + (cfg.rank - 1) * p;
+    var colN = cfg.col === null ? null : (p >= 1 ? cfg.col : Math.round(cfg.col * p));
+    gErr.textContent = err.toFixed(2); gErr.className = 'gv ' + (err < 0.1 ? 'bad' : 'good');
+    bErr.style.width = (err * 100) + '%'; bErr.style.background = err < 0.1 ? C.red : C.cyan;
+    gRank.textContent = rank.toFixed(1) + '×'; gRank.className = 'gv ' + (rank < 1.6 ? 'bad' : (rank < 3 ? 'warn' : 'good'));
+    bRank.style.width = Math.min(100, rank / 5.5 * 100) + '%';
+    if (colN === null) {
+      gCol.textContent = '未单列'; gCol.className = 'gv warn';
+      bCol.style.width = '0%';
+    } else {
+      gCol.textContent = colN + '/10'; gCol.className = 'gv ' + (colN >= 5 ? 'bad' : (colN > 0 ? 'warn' : 'good'));
+      bCol.style.width = (colN * 10) + '%'; bCol.style.background = colN > 0 ? C.red : C.green;
+    }
+    sayC.innerHTML = cfg.sayC; sayD.innerHTML = cfg.sayD; modeNote.textContent = cfg.note;
+  }
+  epEl.addEventListener('input', upd4);
+  Array.prototype.forEach.call(modeBtns, function (b) {
+    b.addEventListener('click', function () {
+      mode = b.getAttribute('data-mode');
+      Array.prototype.forEach.call(modeBtns, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      upd4();
+    });
+  });
+  play4.addEventListener('click', function () {
+    if (t4) { clearInterval(t4); t4 = null; play4.setAttribute('aria-pressed', 'false'); play4.textContent = '▶ 训练'; return; }
+    if (+epEl.value >= 100) epEl.value = 0;
+    play4.setAttribute('aria-pressed', 'true'); play4.textContent = '❚❚ 暂停';
+    t4 = setInterval(function () {
+      var v = +epEl.value + 2;
+      if (v >= 100) { v = 100; clearInterval(t4); t4 = null; play4.setAttribute('aria-pressed', 'false'); play4.textContent = '▶ 重新训练'; }
+      epEl.value = v; upd4();
+    }, 60);
+  });
+  upd4();
+
+  /* ============ 阅读进度条 ============ */
+  var navEl = document.querySelector('.nav');
+  if (navEl) {
+    var pr = document.createElement('div');
+    pr.className = 'prog';
+    navEl.appendChild(pr);
+    var onScroll = function () {
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      pr.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    };
+    window.addEventListener('scroll', onScroll, {passive: true});
+    onScroll();
+  }
+
+  /* ============ quiz ============ */
+  var qs = document.querySelectorAll('.quiz'), meter = document.getElementById('qs');
+  Array.prototype.forEach.call(qs, function (q) {
+    var ans = q.getAttribute('data-answer');
+    var opts = q.querySelectorAll('.opt');
+    var key = q.querySelector('.quiz-key');
+    Array.prototype.forEach.call(opts, function (o) {
+      o.addEventListener('click', function () {
+        if (q.hasAttribute('data-done')) return;
+        q.setAttribute('data-done', '1');
+        Array.prototype.forEach.call(opts, function (x) {
+          if (x.getAttribute('data-k') === ans) { x.classList.add('ok'); x.querySelector('.mk').textContent = '正确答案'; }
+        });
+        if (o.getAttribute('data-k') !== ans) { o.classList.add('no'); o.querySelector('.mk').textContent = '你的选择'; }
+        key.open = true;
+        if (meter) meter.textContent = document.querySelectorAll('.quiz[data-done]').length;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
